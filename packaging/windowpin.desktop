@@ -1,0 +1,13 @@
+[Desktop Entry]
+Version=1.0
+Type=Application
+Name=WindowPin
+Name[zh_CN]=WindowPin 窗口置顶
+Comment=Keep a window on top, optionally in fullscreen (X11)
+Comment[zh_CN]=持续置顶或全屏显示一个窗口（X11）
+Exec=windowpin
+Icon=windowpin
+Terminal=false
+Categories=Utility;GTK;
+StartupNotify=true
+StartupWMClass=Windowpin

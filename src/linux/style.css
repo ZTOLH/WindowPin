@@ -1,0 +1,35 @@
+window { background-color: #f6f8fc; color: #17223a; font: 15px Sans; }
+label { color: #17223a; }
+.heading { font-size: 24px; font-weight: bold; }
+.strong { font-weight: bold; }
+.muted { color: #5b6b84; font-size: 13px; }
+.error { color: #b72f3b; }
+.card, entry, button {
+  background-image: none; background-color: white; color: #17223a;
+  border: 1px solid #dbe2ee; border-radius: 11px; box-shadow: none; text-shadow: none;
+}
+entry { padding: 0 15px; }
+entry:focus { border-color: #2959df; }
+button { padding: 8px 18px; }
+button:hover, button.toggle:checked { background-color: #e9f0ff; }
+button.toggle:checked label { color: #2959df; }
+button.primary, button.primary label { background-color: #2959df; color: white; font-weight: bold; border: 0; }
+button.primary:hover, button.primary:hover label { background-color: #1c44bc; }
+button.primary:disabled, button.primary:disabled label { background-color: #a8b6cf; }
+box.card { padding: 19px; }
+scrolledwindow.card { padding: 6px; }
+scrolledwindow, viewport, list, row { background-color: white; color: #17223a; }
+row { border-radius: 8px; padding: 2px 12px; margin: 1px 0; }
+row:hover { background-color: #f6f8fc; }
+row:selected, row:selected:hover, .badge { background-color: #e9f0ff; color: #2959df; }
+.num, .badge { font-size: 13px; border-radius: 8px; padding: 5px 11px; }
+.num { background-color: #eff3f9; color: #5b6b84; font-weight: bold; min-width: 15px; min-height: 20px; }
+row:selected .num { background-color: #2959df; color: white; }
+.hint { color: #5b6b84; }
+row:selected .title { font-weight: bold; color: #2959df; }
+.preview { margin: 6px 0; background-color: #eef2f9; border-radius: 8px; }
+separator { background-color: #dbe2ee; margin-top: 7px; }
+switch { background-color: #929eb2; background-image: none; border: none; border-radius: 20px; color: transparent; min-width: 44px; min-height: 24px; padding: 0; }
+switch:checked { background-color: #2959df; }
+switch image { color: transparent; }
+switch slider { background-color: white; background-image: none; border-radius: 50%; min-height: 18px; min-width: 18px; margin: 3px; border: none; box-shadow: none; }

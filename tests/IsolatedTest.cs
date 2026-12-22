@@ -1,0 +1,657 @@
+using System.Drawing.Drawing2D;
+using System.Collections.Generic;
+using System;
+using System.ComponentModel;
+using System.Diagnostics;
+using System.Drawing;
+using System.Globalization;
+using System.IO;
+using System.Reflection;
+using System.Runtime.InteropServices;
+using System.Text;
+using System.Threading;
+using System.Windows.Forms;
+
+namespace WindowPin
+{
+    public static class IsolatedTest
+    {
+        [STAThread]
+        public static int Main(string[] args)
+        {
+            try
+            {
+                if (args.Length == 2 && args[1].StartsWith("WindowPinTest_")) { OnDesktop(args[0], args[1]); return 0; }
+                if (args.Length != 1) throw new ArgumentException("Pass the full path of WindowPin.exe");
+                Run(Path.GetFullPath(args[0]));
+                return 0;
+            }
+            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+        }
+
+        public static void Run(string exe)
+        {
+            TestKeySequence();
+            Console.WriteLine("PASS: deliberate double-tap, autorepeat, timeout, and re-arming");
+            string desktop = "WindowPinTest_" + Guid.NewGuid().ToString("N");
+            IntPtr desk = CreateDesktop(desktop, null, IntPtr.Zero, 0, 0x1ff, IntPtr.Zero);
+            if (desk == IntPtr.Zero) throw new Win32Exception(Marshal.GetLastWin32Error());
+            try
+            {
+                string self = Assembly.GetExecutingAssembly().Location;
+                var startup = new Startup { cb = (uint)Marshal.SizeOf(typeof(Startup)), desktop = @"winsta0\" + desktop };
+                Info proc;
+                var command = new StringBuilder("\"" + self + "\" \"" + exe + "\" " + desktop);
+                if (!CreateProcess(self, command, IntPtr.Zero, IntPtr.Zero, true, 0, IntPtr.Zero, Path.GetDirectoryName(exe), ref startup, out proc))
+                    throw new Win32Exception(Marshal.GetLastWin32Error());
+                CloseHandle(proc.thread);
+                try {
+                    uint code;
+                    Check(WaitForSingleObject(proc.process, 90000) == 0, "isolated test timeout");
+                    Check(GetExitCodeProcess(proc.process, out code) && code == 0, "isolated-desktop test failed");
+                } finally { CloseHandle(proc.process); }
+            }
+            finally { CloseDesktop(desk); }
+        }
+
+        private static void TestKeySequence()
+        {
+            var seq = new DoubleEsc();
+            Check(!seq.Note(true, 10), "one press does not return");
+            Check(!seq.Note(true, 420), "auto-repeat does not return");
+            Check(!seq.Note(false, 490), "releasing does not exit");
+            Check(seq.Note(true, 610), "second press at 600 ms returns");
+            Check(!seq.Note(false, 680), "releasing after a double-tap");
+            Check(!seq.Note(true, 900), "fresh first press");
+            seq.Note(false, 980);
+            Check(!seq.Note(true, 1501), "slow second press does not return");
+            seq.Note(false, 1580);
+            Check(seq.Note(true, 2000), "slow second press starts the next pair");
+        }
+
+        private static void OnDesktop(string exe, string desktop)
+        {
+            Native.UsePhysicalPixels();
+            Application.EnableVisualStyles();
+            TestSwitch(exe);
+            using (var a = new Form { Text = "测试目标 A", StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(100, 100, 360, 250) })
+            using (var b = new Form { Text = "测试目标 B", TopMost = true })
+            {
+                a.Show(); b.Show();
+                Check(Native.IsTopmost(b.Handle) && !Native.IsTopmost(a.Handle), "initial topmost states");
+                Rectangle bounds = a.Bounds;
+                var screen = Screen.FromHandle(a.Handle).Bounds;
+                int frame = Native.GetWindowLong(a.Handle, Native.Style) & Native.Frame;
+                int edges = Native.GetWindowLong(a.Handle, Native.ExStyle) & Native.Edges;
+                Console.WriteLine("Isolated test display: " + screen + "; original target: " + bounds);
+
+                int pid;
+                IntPtr picker = Launch(exe, desktop, out pid);
+                using (var child = Process.GetProcessById(pid))
+                try
+                {
+                    SelectByNumber(picker, a.Text);
+                    Until(delegate { return Native.IsTopmost(a.Handle) && Before(a.Handle, b.Handle); }, "pin took precedence over an already-topmost window");
+                    Until(delegate { return a.Bounds == screen; }, "default mode covers the complete monitor including the taskbar, got " + a.Bounds);
+                    Check((Native.GetWindowLong(a.Handle, Native.Style) & Native.Frame) == 0, "no title bar or sizing border");
+                    Check((Native.GetWindowLong(a.Handle, Native.ExStyle) & Native.Edges) == 0, "no extended border");
+                    a.Bounds = new Rectangle(13,31,340,264);
+                    Until(delegate { return a.Bounds == screen; }, "full-screen geometry enforced after resize");
+                    Native.SetPinned(a.Handle, false);
+                    Check(!Native.IsTopmost(a.Handle), "simulated app removing its own topmost status");
+                    Until(delegate { return Native.IsTopmost(a.Handle) && Before(a.Handle, b.Handle); }, "timer re-applied topmost status");
+                    Native.SetPinned(b.Handle, true);
+                    Check(Before(b.Handle, a.Handle), "simulated another topmost window coming forward");
+                    Until(delegate { return Before(a.Handle, b.Handle); }, "timer re-raised target without requiring loss of its topmost bit");
+                    a.WindowState = FormWindowState.Minimized;
+                    Pump(350);
+                    Check(a.WindowState == FormWindowState.Minimized, "pin did not force-restore a minimized target");
+                    a.WindowState = FormWindowState.Normal;
+                    Check(PostMessage(picker, 0x10, IntPtr.Zero, IntPtr.Zero), "manual close posted");
+                    Until(delegate { return child.HasExited && !Native.IsTopmost(a.Handle); }, "normal exit restored a non-topmost target");
+                    Check(a.Bounds == bounds, "normal exit restored size/location: " + a.Bounds);
+                    Check((Native.GetWindowLong(a.Handle, Native.Style) & Native.Frame) == frame, "normal exit restored frame");
+                    Check((Native.GetWindowLong(a.Handle, Native.ExStyle) & Native.Edges) == edges, "normal exit restored edge style");
+                }
+                finally { if (!child.HasExited) { PostMessage(picker, 0x10, IntPtr.Zero, IntPtr.Zero); Pump(250); } }
+                Console.WriteLine("PASS: actual .exe launched on the isolated desktop; numbered menu, cross-process pin, repeated Z-order enforcement, minimize, and manual restore");
+
+                using (var local = new PinForm())
+                {
+                    local.Show();
+                    Until(delegate { return ((ListBox)Field(local, "list")).Items.Count >= 2; }, "picker populated");
+                    var text = (TextBox)Field(local, "number");
+                    var list = (ListBox)Field(local, "list");
+                    var start = (Button)Field(local, "start");
+                    var full = (CheckBox)Field(local, "full");
+                    Check(full.Checked && start.Text == "全屏置顶", "full screen is the default");
+                    text.Text = "目标 B";
+                    Check(list.Items.Count == 1 && ((WindowEntry)list.SelectedItem).Handle == b.Handle, "title search filters");
+                    text.Text = Process.GetCurrentProcess().ProcessName.ToUpperInvariant();
+                    Check(list.Items.Count >= 2, "app names searchable without case");
+                    text.Text = "not-a-window-title-123";
+                    Check(!start.Enabled && list.Items.Count == 0, "unknown titles cannot accidentally start");
+                    full.Checked = false;
+                    Check(start.Text == "仅置顶", "toggle switches modes");
+                    Rectangle before = b.Bounds;
+                    var entries = (System.Collections.Generic.List<WindowEntry>)Field(local, "entries");
+                    text.Text = "0";
+                    Invoke(local, "StartPin");
+                    Check(Field(local, "session") == null && ((Label)Field(local, "feedback")).Text.Contains("编号"), "invalid number rejected");
+                    int index = entries.FindIndex(x => x.Handle == b.Handle);
+                    Check(index >= 0, "topmost target enumerated");
+                    text.Text = (index + 1).ToString(CultureInfo.InvariantCulture);
+                    Invoke(local, "StartPin");
+                    Check(Field(local, "session") != null, "selected originally topmost target");
+                    Check(b.Bounds == before, "topmost-only mode preserved geometry");
+                    DoubleTap(local);
+                    Check(Native.IsTopmost(b.Handle), "double Esc preserved an originally topmost window");
+                    Check(b.Bounds == before, "topmost-only return preserved geometry");
+                }
+                using (var local = new PinForm())
+                {
+                    local.Show();
+                    Until(delegate { return ((ListBox)Field(local, "list")).Items.Count >= 2; }, "picker populated");
+                    Rectangle savedPicker = local.Bounds;
+                    var search = (TextBox)Field(local, "number");
+                    search.Text = "目标 A";
+                    Check(local.AcceptButton != null, "Enter default button exists");
+                    local.AcceptButton.PerformClick();
+                    Pump(100);
+                    Check(a.Bounds == screen && Native.IsTopmost(a.Handle), "Enter started full screen");
+                    DoubleTap(local);
+                    Check(!Native.IsTopmost(a.Handle) && a.Bounds == bounds && (Native.GetWindowLong(a.Handle, Native.Style) & Native.Frame) == frame,
+                          "full-screen double Esc restored geometry, topmost and frame");
+                    Check(local.Bounds == savedPicker && search.Text == "" && local.AcceptButton != null, "full picker restored for reuse");
+                    Check(((WindowEntry)((ListBox)Field(local,"list")).SelectedItem).Handle == a.Handle, "reselect restored window");
+                    Check((IntPtr)Field(local,"thumbnail") != IntPtr.Zero, "preview restored");
+                    var extra = (Button)Field(local,"extras");
+                    extra.PerformClick();
+                    for (int round=0; round<3; ++round)
+                    {
+                        var full = (CheckBox)Field(local,"full");
+                        full.Checked = round != 1;
+                        search.Text = "目标 A";
+                        local.AcceptButton.PerformClick();
+                        Pump(80);
+                        Check(Native.IsTopmost(a.Handle) && (a.Bounds == (full.Checked ? screen : bounds)), "re-pin in reused form");
+                        if (round == 2) {
+                            local.WindowState = FormWindowState.Normal;
+                            Pump(70);
+                            ((Button)Field(local, "stop")).PerformClick();
+                        } else DoubleTap(local);
+                        Pump(250);
+                        Check(local.Visible && !local.IsDisposed && !Native.IsTopmost(a.Handle) && a.Bounds == bounds, "normal mode after reuse");
+                        Check(local.Bounds == savedPicker && local.AcceptButton != null && search.Text.Length == 0, "layout and input reset");
+                        Check(full.Checked == (round != 1) && (bool)Field(local, "showAuxiliary"), "filter and mode persist");
+                    }
+                    Console.WriteLine("PASS: four pins on one picker, Esc + button return, restored window, selection, focusable input, preview, dimensions, preferences");
+                }
+                using (var local = new PinForm())
+                {
+                    local.Show();
+                    Until(delegate { return ((ListBox)Field(local, "list")).Items.Count >= 2; }, "picker populated");
+                    TestFilter(local, a);
+                    TestStates(a, screen, bounds);
+                    ExerciseList(local, a, b);
+                    using (var sample = new Form { FormBorderStyle = FormBorderStyle.None, Bounds = new Rectangle(60,60,960,540), ShowInTaskbar = false, Text = "巡游星河" })
+                    {
+                        sample.Paint += delegate(object sender, PaintEventArgs e) { DrawSky(e.Graphics); };
+                        sample.Show();
+                        Preview(local, sample, exe);
+                    }
+                    Invoke(local, "RefreshList");
+                    var entries = (System.Collections.Generic.List<WindowEntry>)Field(local, "entries");
+                    int index = entries.FindIndex(x => x.Handle == a.Handle);
+                    Check(index >= 0, "enumerated target for target-closure check");
+                    ((TextBox)Field(local, "number")).Text = (index + 1).ToString(CultureInfo.InvariantCulture);
+                    Invoke(local, "StartPin");
+                    Check(Native.IsTopmost(a.Handle), "pin before target close");
+                    a.Close();
+                    Until(delegate { return Field(local,"session") == null && local.Visible; }, "picker restored on target closure");
+                    Check((IntPtr)Field(local, "hook") == IntPtr.Zero && local.WindowState == FormWindowState.Normal, "target close cleared hook and returned");
+                }
+                Console.WriteLine("PASS: invalid selection, Esc callback and cleanup, original topmost retention, and picker reopened when target closes");
+            }
+        }
+
+        private sealed class Overlay : Form
+        {
+            protected override CreateParams CreateParams {
+                get {
+                    var cp = base.CreateParams;
+                    cp.ExStyle = (cp.ExStyle & ~0x40000) | 0x08080080;
+                    return cp;
+                }
+            }
+        }
+        private static void TestFilter(PinForm form, Form target)
+        {
+            var rows = (ListBox)Field(form, "list");
+            var search = (TextBox)Field(form, "number");
+            var extras = (Button)Field(form, "extras");
+            Check((IntPtr)Field(form, "hook") == IntPtr.Zero, "no global Escape hook while picking");
+            using (var overlay = new Overlay {Text = "演示 HUD", ShowInTaskbar=false, FormBorderStyle = FormBorderStyle.None})
+            using (var tool = new Form { Text="演示工具窗", ShowInTaskbar=false, FormBorderStyle=FormBorderStyle.FixedToolWindow })
+            using (var mini = new Form { Text="常规最小化" })
+            using (var off = new Form { Text="在屏幕外", StartPosition=FormStartPosition.Manual, Location=new Point(-24000,-24000) })
+            {
+                overlay.Show(); tool.Show(); mini.Show(); mini.WindowState = FormWindowState.Minimized; off.Show();
+                Pump(100);
+                Invoke(form, "RefreshList");
+                var entries = (List<WindowEntry>)Field(form, "entries");
+                Check(entries.Exists(x=>x.Handle == overlay.Handle && x.Auxiliary) && entries.Exists(x=>x.Handle == tool.Handle && x.Auxiliary), "helper styles detected");
+                Check(entries.Exists(x=>x.Handle == off.Handle && x.Auxiliary), "offscreen helper detected");
+                Check(entries.Exists(x=>x.Handle == mini.Handle && !x.Auxiliary), "minimized ordinary window retained");
+                int normal = entries.FindAll(x=>!x.Auxiliary).Count;
+                Check(rows.Items.Count == normal && extras.Text == "显示隐藏窗口", "hidden by default");
+                for (int i = 0; i < normal; i++) Check(((WindowEntry)rows.Items[i]).Number == i+1, "no numbering gaps");
+                search.Text = "演示";
+                Check(rows.Items.Count == 0 && !((Button)Field(form,"start")).Enabled, "hidden not searchable by default");
+                extras.PerformClick();
+                Check(rows.Items.Count == 2 && search.Text == "演示" && extras.Text == "收起隐藏窗口", "toggle shows helpers and retains query");
+                int hiddenId = ((WindowEntry)rows.SelectedItem).Number;
+                search.Text = hiddenId.ToString();
+                Check(rows.Items.Count == 1 && hiddenId > normal, "helper number after ordinary windows");
+                extras.PerformClick();
+                Check(rows.Items.Count == 0, "numeric query cannot reach hidden rows");
+                search.Clear();
+                int regularId = entries.Find(x => x.Handle == target.Handle).Number;
+                rows.SelectedIndex = regularId-1;
+                extras.PerformClick(); extras.PerformClick();
+                Check(((WindowEntry)rows.SelectedItem).Handle == target.Handle && ((WindowEntry)rows.SelectedItem).Number == regularId, "toggle preserves selection and index");
+                Check(overlay.Visible && tool.Visible && mini.WindowState == FormWindowState.Minimized, "list filter never modifies external windows");
+            }
+            Invoke(form,"RefreshList");
+            Console.WriteLine("PASS: nonactivating layered overlay, tool and offscreen helpers filtered; minimized app, numbering, query and selection preserved");
+        }
+
+        private static void TestSwitch(string exe)
+        {
+            foreach (float scale in new float[] {1, 1.25f, 1.5f, 1.75f, 2})
+            {
+                Ink.Init(scale);
+                using (var toggle = new FullSwitch { Bounds = Ink.R(0, 0, 286, 42) })
+                using (var frame = new Bitmap(toggle.Width, 2 * toggle.Height))
+                {
+                    var paint = typeof(FullSwitch).GetMethod("OnPaint", BindingFlags.Instance | BindingFlags.NonPublic);
+                    for (int step = 0; step < 10; ++step)
+                    using (var bmp = new Bitmap(toggle.Width, toggle.Height))
+                    using (var g = Graphics.FromImage(bmp))
+                    {
+                        toggle.Checked = step % 2 == 0;
+                        g.Clear(Color.Black);
+                        using (var args = new PaintEventArgs(g, toggle.ClientRectangle))
+                            paint.Invoke(toggle, new object[]{args});
+                        for (int x = Ink.P(92); x < Ink.P(238); x += 3)
+                            for (int y = 1; y < toggle.Height - 1; y += 3)
+                                Check(bmp.GetPixel(x, y).ToArgb() == Color.White.ToArgb(), "switch background on a black buffer at " + scale);
+                        int ink = 0;
+                        for (int x = 0; x < Ink.P(90); ++x)
+                            for (int y = 1; y < toggle.Height - 1; ++y)
+                                if (bmp.GetPixel(x, y).R < 128) ++ink;
+                        Check(ink > 50 && ink < Ink.P(90) * toggle.Height / 2, "switch text visible");
+                        Color active = toggle.Checked ? Ink.Blue : Color.FromArgb(146,158,178);
+                        int sample = toggle.Width - Ink.P(toggle.Checked ? 35 : 9);
+                        Check(bmp.GetPixel(sample, toggle.Height/2).ToArgb() == active.ToArgb(), "switch track color");
+                        if (step < 2) using (var pg = Graphics.FromImage(frame)) pg.DrawImageUnscaled(bmp, 0, step * bmp.Height);
+                    }
+                    if (scale == 1.5f) frame.Save(Path.Combine(Path.GetDirectoryName(exe), "switch.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+            }
+            Console.WriteLine("PASS: 50 opaque switch paints on black buffers at 100%, 125%, 150%, 175% and 200%, both modes");
+        }
+
+        private static void ExerciseList(PinForm picker, Form a, Form b)
+        {
+            ListBox rows = (ListBox)Field(picker, "list");
+            var entries = (List<WindowEntry>)Field(picker, "entries");
+            entries.Clear();
+            for (int i = 0; i < 24; i++)
+            {
+                IntPtr h = (i%2 == 0 ? a : b).Handle;
+                uint pid;
+                uint tid = Native.GetWindowThreadProcessId(h, out pid);
+                entries.Add(new WindowEntry(h, i+1, "测试窗口 " + (i+1), "示例应用", tid, pid));
+            }
+            Invoke(picker, "Filter");
+            rows.SelectedIndex = 1;
+            Pump(80);
+            var preview = (IntPtr)Field(picker, "thumbnail");
+            int fullList = 0, fullForm = 0, painted = 0, outside = 0;
+            InvalidateEventHandler countList = delegate(object sender, InvalidateEventArgs e) {
+                if (e.InvalidRect.Height >= rows.ClientSize.Height) ++fullList;
+            };
+            InvalidateEventHandler countForm = delegate(object sender, InvalidateEventArgs e) {
+                if (e.InvalidRect.Height >= picker.ClientSize.Height) ++fullForm;
+            };
+            DrawItemEventHandler countPaint = delegate(object sender, DrawItemEventArgs e) {
+                painted++;
+                if (e.Index > 1) outside++;
+            };
+            var styleFn = typeof(Control).GetMethod("GetStyle", BindingFlags.NonPublic | BindingFlags.Instance);
+            bool buffered = (bool)styleFn.Invoke(rows,new object[]{ControlStyles.OptimizedDoubleBuffer | ControlStyles.UserPaint | ControlStyles.AllPaintingInWmPaint});
+            var move = rows.GetType().GetMethod("OnMouseMove", BindingFlags.Instance | BindingFlags.NonPublic);
+            var leave = rows.GetType().GetMethod("OnMouseLeave", BindingFlags.Instance | BindingFlags.NonPublic);
+            Action<int> pointAt = delegate(int y) {
+                move.Invoke(rows, new object[]{new MouseEventArgs(MouseButtons.None,0, Ink.P(122),y,0)});
+                rows.Update();
+            };
+            int y0 = rows.ItemHeight/2, y1=y0+rows.ItemHeight;
+            rows.Invalidated += countList;
+            rows.DrawItem += countPaint;
+            picker.Invalidated += countForm;
+            for (int i=0; i<120; i++) pointAt(i%2 == 0 ? y0 : y1);
+            rows.Invalidated -= countList;
+            rows.DrawItem -= countPaint;
+            Console.WriteLine("Hover 01 <-> 02: count=120, full-list invalidations={0}, rows rendered={1}, unrelated rows={2}, full-form invalidations={3}, buffered={4}",fullList,painted,outside,fullForm,buffered);
+            Check(rows.SelectedIndex == 1 && (IntPtr)Field(picker,"thumbnail") == preview, "hover did not change the selection or rebuild the thumbnail");
+            Check(buffered && fullList == 0 && fullForm == 0, "double buffering and small hover invalidations");
+            Check(painted > 0 && painted <= 240 && outside == 0, "hover draws only the affected rows");
+            Check(String.IsNullOrEmpty(((ToolTip)Field(picker,"tip")).GetToolTip(rows)), "no transient window-title tooltip during pointer motion");
+            pointAt(y0);
+            CheckRowColor(rows,0,Ink.Page,"hovered first row");
+            CheckRowColor(rows,1,Ink.Tint,"selected second row");
+            pointAt(y1);
+            CheckRowColor(rows,0,Color.White,"cleared old hover");
+            CheckRowColor(rows,1,Ink.Tint,"selected row stays highlighted");
+            pointAt(y0);
+            Point cursor = rows.PointToScreen(new Point(Ink.P(122),y0));
+            IntPtr pos = new IntPtr((cursor.Y << 16) | (cursor.X & 0xffff));
+            for (int i=0; i<40; i++)
+            {
+                int step = (i%2 == 0 ? -120 : 120);
+                SendMessage(rows.Handle,0x20A,new IntPtr(step << 16),pos);
+                rows.Update();
+                Check(i%2==0 ? rows.TopIndex>0 : rows.TopIndex==0,"wheel scroll moved and returned: top=" + rows.TopIndex);
+                if (i<4) CheckRowColor(rows,0,Ink.Page,"hover aligned after wheel scroll");
+            }
+            Check(rows.SelectedIndex==1 && (IntPtr)Field(picker,"thumbnail")==preview, "wheel did not change selection or rebuild thumbnail");
+            leave.Invoke(rows, new object[]{EventArgs.Empty});
+            rows.Update();
+            CheckRowColor(rows,0,Color.White,"pointer leave clears hover");
+            for (int i=0; i<40; i++) { rows.SelectedIndex=i%2; picker.Update(); rows.Update(); }
+            for (int n=0; n<6; ++n)
+            {
+                int y = (n%2==0 ? y0 : y1);
+                IntPtr clientPos = new IntPtr((y << 16) | Ink.P(122));
+                SendMessage(rows.Handle, 0x201, new IntPtr(1), clientPos);
+                SendMessage(rows.Handle, 0x202, IntPtr.Zero, clientPos);
+                picker.Update(); rows.Update();
+                Check(rows.SelectedIndex == n%2, "left click on row " + ((n%2)+1));
+                CheckRowColor(rows,n%2,Ink.Tint,"click updated the active row");
+            }
+            Console.WriteLine("PASS: six alternating native clicks changed the selected row and its visible highlight");
+            picker.Invalidated -= countForm;
+            Check(fullForm==0, "selection and scroll avoid invalidating the whole form; got " + fullForm);
+            CheckRowColor(rows,1,Ink.Tint,"selected highlight after fast switching");
+            Console.WriteLine("PASS: 40 wheel movements, 40 selection changes, no full-form invalidations; hover, selection, tooltip and preview verified");
+        }
+
+        private static void CheckRowColor(ListBox list, int visibleRow, Color expected, string description)
+        {
+            using (var bitmap=new Bitmap(list.Width,list.Height))
+            {
+                list.DrawToBitmap(bitmap,new Rectangle(0,0,list.Width,list.Height));
+                var actual=bitmap.GetPixel(Ink.P(8),visibleRow*list.ItemHeight+list.ItemHeight/2);
+                Check(actual.ToArgb()==expected.ToArgb(), description + ": got " + actual + ", expected " + expected);
+            }
+        }
+
+        private static void DoubleTap(PinForm local)
+        {
+            Check((IntPtr)Field(local, "hook") != IntPtr.Zero, "active session owns Esc hook");
+            IntPtr key = Marshal.AllocHGlobal(4);
+            try
+            {
+                Marshal.WriteInt32(key, 0x1B);
+                Invoke(local, "OnKey", 0, new IntPtr(0x100), key);
+                Invoke(local, "OnKey", 0, new IntPtr(0x100), key);
+                Check(!(bool)Field(local, "returnRequested"), "held Esc did not request return");
+                Invoke(local, "OnKey", 0, new IntPtr(0x101), key);
+                Invoke(local, "OnKey", 0, new IntPtr(0x100), key);
+                Check((bool)Field(local, "returnRequested"), "two Esc key-downs separated by a release requested return");
+            }
+            finally { Marshal.FreeHGlobal(key); }
+            Pump(160);
+            Console.WriteLine("after keys: alive={0}, visible={1}, state={2}, session={3}, bounds={4}, pending={5}",!local.IsDisposed,local.Visible,local.WindowState,Field(local,"session")!=null,local.Bounds,Field(local,"returnRequested"));
+            Until(delegate { return Field(local, "session") == null && local.Visible && local.WindowState == FormWindowState.Normal; }, "Esc returned to picker");
+            Check(!local.IsDisposed && !local.TopMost && (IntPtr)Field(local,"hook") == IntPtr.Zero, "idle form alive and unhooked");
+            Check(!((Button)Field(local,"stop")).Visible && ((Button)Field(local,"extras")).Visible && !((Button)Field(local,"clear")).Visible, "picker controls reset");
+        }
+
+        private static void TestStates(Form a, Rectangle screen, Rectangle bounds)
+        {
+            WindowEntry target = Native.ListWindows(IntPtr.Zero).Find(x => x.Handle == a.Handle);
+            foreach (FormWindowState initial in new [] {FormWindowState.Maximized, FormWindowState.Minimized, FormWindowState.Normal})
+            {
+                a.WindowState = initial;
+                Pump(50);
+                using (var session = new PinSession(target, true))
+                {
+                    Check(session.Apply(true), "pin from " + initial);
+                    Pump(50);
+                    Check(a.Bounds == screen, "full-screen from " + initial + ", got " + a.Bounds);
+                    Check(Native.IsTopmost(a.Handle), "topmost from " + initial);
+                }
+                Pump(50);
+                Check(a.WindowState == initial, "restored state: expected " + initial + ", got " + a.WindowState);
+                Check(!Native.IsTopmost(a.Handle), "removed topmost from " + initial);
+                a.WindowState = FormWindowState.Normal;
+                Pump(50);
+                Check(a.Bounds == bounds, "restored normal placement after " + initial + ", got " + a.Bounds + " expected " + bounds);
+            }
+            Console.WriteLine("PASS: normal, maximized and minimized windows restore state and normal geometry");
+        }
+
+        private static void DrawSky(Graphics g)
+        {
+            g.SmoothingMode = SmoothingMode.AntiAlias;
+            using (var sky = new LinearGradientBrush(new Rectangle(0,0,960,540),Color.FromArgb(9,17,50),Color.FromArgb(252,132,110),90))
+            {
+                sky.InterpolationColors = new ColorBlend { Positions=new float[]{0,.35f,.62f,.84f,1}, Colors=new Color[]{Color.FromArgb(5,12,42),Color.FromArgb(27,44,103),Color.FromArgb(88,104,203),Color.FromArgb(234,144,145),Color.FromArgb(251,167,132)} };
+                g.FillRectangle(sky,0,0,960,540);
+            }
+            var rnd=new Random(42);
+            for (int k=0;k<1600;k++)
+            {
+                float x=rnd.Next(960), y=rnd.Next(430);
+                float r= (float)Math.Pow(rnd.NextDouble(),5)*3f+0.6f;
+                using (var b = new SolidBrush(Color.FromArgb(rnd.Next(60,255),214,233,255))) g.FillEllipse(b,x,y,r,r);
+            }
+            using (var path = new GraphicsPath())
+            {
+                path.AddEllipse(531,-120,500,500);
+                using (var glow = new PathGradientBrush(path))
+                {
+                    glow.CenterColor=Color.FromArgb(85,187,213,247); glow.SurroundColors=new Color[]{Color.Transparent};
+                    g.FillPath(glow,path);
+                }
+            }
+            g.FillEllipse(Brushes.AliceBlue,713,78,105,105);
+            using (var brush=new SolidBrush(Color.FromArgb(47,64,126))) g.FillEllipse(brush,692,59,111,111);
+            using (var streak = new LinearGradientBrush(new Point(300,213),new Point(476,103),Color.FromArgb(230,237,250,255),Color.Transparent))
+            using (var p = new Pen(streak,3)) g.DrawLine(p,300,213,476,103);
+            for (int j=0;j<4;j++)
+            {
+                var ridge = new System.Collections.Generic.List<PointF>();
+                for (int x=-4;x<=965;x+=4)
+                {
+                    double h = 343+53*j+Math.Sin(x*.009+j*1.4)*34+Math.Cos(.021*x+j*.5)*16+Math.Sin(x*.071+j*1.1)*5+rnd.Next(-4,4);
+                    ridge.Add(new PointF(x,(float)h));
+                }
+                ridge.Add(new PointF(965,545)); ridge.Add(new PointF(-4,545));
+                using (var b=new SolidBrush(new Color[]{Color.FromArgb(75,80,155),Color.FromArgb(41,49,110),Color.FromArgb(22,27,73),Color.FromArgb(8,14,45)}[j])) g.FillPolygon(b,ridge.ToArray());
+            }
+        }
+
+        private static void Preview(PinForm picker, Form a, string exe)
+        {
+            var entries = (System.Collections.Generic.List<WindowEntry>)Field(picker, "entries");
+            entries.Clear();
+            string[] samples = {"产品演示.pptx - PowerPoint", "项目进度表.xlsx - Excel", "巡游星河  ·  纪录片", "设计参考 - Microsoft Edge", "演讲提纲.txt - 记事本", "屏幕录制 - OBS Studio"};
+            string[] apps = {"POWERPNT", "EXCEL", "VLC", "msedge", "Notepad", "obs64"};
+            for (int i = 0; i < samples.Length; i++)
+            {
+                uint pid;
+                uint tid = Native.GetWindowThreadProcessId(a.Handle, out pid);
+                entries.Add(new WindowEntry(a.Handle,i+1,samples[i],apps[i],tid,pid));
+            }
+            entries.Add(new WindowEntry(a.Handle, 7, "辅助悬浮层", "Overlay", 1, 1, true));
+            entries.Add(new WindowEntry(a.Handle, 8, "屏幕取色工具", "Color Picker", 1, 1, true));
+            var query = (TextBox)Field(picker,"number");
+            var rows = (ListBox)Field(picker,"list");
+            entries.Add(new WindowEntry(a.Handle,12,"第十二项","Example",1,1));
+            query.Text = "12";
+            Check(rows.Items.Count == 1 && ((WindowEntry)rows.SelectedItem).Number == 12, "selecting multi-digit number");
+            entries.RemoveAt(entries.Count-1);
+            query.Clear();
+            Invoke(picker, "Filter");
+            ((ListBox)Field(picker,"list")).SelectedIndex = 2;
+            Pump(100);
+            Console.WriteLine("DWM thumbnail registered on this desktop: " + ((IntPtr)Field(picker, "thumbnail") != IntPtr.Zero));
+            using (var bitmap = new Bitmap(picker.Width, picker.Height))
+            {
+                picker.DrawToBitmap(bitmap, new Rectangle(Point.Empty, bitmap.Size));
+                bitmap.Save(Path.Combine(Path.GetDirectoryName(exe), "ui-test.png"), System.Drawing.Imaging.ImageFormat.Png);
+                // WM_PRINT cannot render a DWM thumbnail: composite the isolated demo form in its assigned area.
+                var origin = picker.PointToClient(picker.Bounds.Location);
+                using (var result = bitmap.Clone(new Rectangle(-origin.X,-origin.Y,picker.ClientSize.Width,picker.ClientSize.Height),bitmap.PixelFormat))
+                using (var image = new Bitmap(a.Width,a.Height))
+                {
+                    a.DrawToBitmap(image,new Rectangle(Point.Empty, image.Size));
+                    var preview = Rectangle.Inflate(Ink.R(556,148,286,161),-Ink.P(6),-Ink.P(6));
+                    double factor=Math.Min((double)preview.Width/image.Width,(double)preview.Height/image.Height);
+                    int w=(int)(image.Width*factor),h=(int)(image.Height*factor);
+                    using (var g = Graphics.FromImage(result))
+                    {
+                        g.InterpolationMode = InterpolationMode.HighQualityBicubic;
+                        g.DrawImage(image, new Rectangle(preview.X+(preview.Width-w)/2,preview.Y+(preview.Height-h)/2,w,h));
+                    }
+                    result.Save(Path.Combine(Path.GetDirectoryName(exe), "preview.png"), System.Drawing.Imaging.ImageFormat.Png);
+                }
+            }
+        }
+
+        private static IntPtr Launch(string path, string desktop, out int childPid)
+        {
+            string cmd = path;
+            var start = new Startup { cb = (uint)Marshal.SizeOf(typeof(Startup)), desktop = @"winsta0\" + desktop };
+            var cmdLine = new StringBuilder("\"" + path + "\"");
+            Info proc;
+            if (!CreateProcess(cmd, cmdLine, IntPtr.Zero, IntPtr.Zero, false, 0x08000000, IntPtr.Zero, Path.GetDirectoryName(path), ref start, out proc))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+            CloseHandle(proc.thread);
+            CloseHandle(proc.process);
+            IntPtr picker = IntPtr.Zero;
+            Until(delegate {
+                picker = FindWindow(null, "窗口持续置顶");
+                return picker != IntPtr.Zero;
+            }, "launcher showed the window picker", 12000);
+            uint pid;
+            Native.GetWindowThreadProcessId(picker, out pid);
+            childPid = (int)pid;
+            return picker;
+        }
+
+        private static void SelectByNumber(IntPtr picker, string title)
+        {
+            IntPtr list = IntPtr.Zero, edit = IntPtr.Zero, button = IntPtr.Zero;
+            var subclasses = new System.Collections.Generic.List<string>();
+            try { Until(delegate {
+            subclasses.Clear();
+            EnumChildWindows(picker, delegate(IntPtr h, IntPtr d) {
+                var cls = new StringBuilder(260);
+                GetClassName(h, cls, cls.Capacity);
+                subclasses.Add(cls.ToString());
+                if (cls.ToString().StartsWith("WindowsForms10.LISTBOX.")) list = h;
+                else if (cls.ToString().StartsWith("WindowsForms10.EDIT.")) edit = h;
+                else if (cls.ToString().StartsWith("WindowsForms10.BUTTON."))
+                {
+                    var caption = new StringBuilder(80);
+                    SendText(h, 0x0D, new IntPtr(caption.Capacity), caption);
+                    subclasses.Add(caption.ToString());
+                    if (caption.ToString() == "全屏置顶") button = h;
+                }
+                return true;
+            }, IntPtr.Zero);
+            return list != IntPtr.Zero && edit != IntPtr.Zero && button != IntPtr.Zero;
+            }, "picker controls available"); } catch { Console.WriteLine(String.Join(" | ", subclasses)); throw; }
+            Until(delegate { return SendMessage(list, 0x18b, IntPtr.Zero, IntPtr.Zero).ToInt32() > 0; }, "numbered entries appeared");
+            int count = SendMessage(list, 0x18b, IntPtr.Zero, IntPtr.Zero).ToInt32();
+            int selectedNumber = 0;
+            for (int i = 0; i < count; i++)
+            {
+                var item = new StringBuilder(2048);
+                SendText(list, 0x189, new IntPtr(i), item);
+                if (item.ToString() == (i + 1).ToString(CultureInfo.InvariantCulture) + ".  " + title) selectedNumber = i + 1;
+            }
+            Check(selectedNumber > 0, "numeric list included the target");
+            SendText(edit, 0x0c, IntPtr.Zero, new StringBuilder(selectedNumber.ToString(CultureInfo.InvariantCulture)));
+            Check(PostMessage(GetParent(button), 0x111, new IntPtr(GetDlgCtrlID(button) & 0xffff), button), "start button notified");
+        }
+
+        private static bool Before(IntPtr first, IntPtr second)
+        {
+            var entries = Native.ListWindows(IntPtr.Zero);
+            int a = entries.FindIndex(x => x.Handle == first);
+            int b = entries.FindIndex(x => x.Handle == second);
+            return a >= 0 && b >= 0 && a < b;
+        }
+        private static void Check(bool condition, string description)
+        {
+            if (!condition) throw new InvalidOperationException(description);
+        }
+        private static void Pump(int ms)
+        {
+            Stopwatch clock = Stopwatch.StartNew();
+            while (clock.ElapsedMilliseconds < ms) { Application.DoEvents(); Thread.Sleep(10); }
+        }
+        private static void Until(Func<bool> condition, string description, int ms = 4000)
+        {
+            var clock = Stopwatch.StartNew();
+            while (!condition())
+            {
+                if (clock.ElapsedMilliseconds >= ms) throw new TimeoutException(description);
+                Application.DoEvents();
+                Thread.Sleep(12);
+            }
+        }
+        private static object Field(PinForm f, string name)
+        { return typeof(PinForm).GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(f); }
+        private static void Invoke(PinForm f, string name, params object[] args)
+        { typeof(PinForm).GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(f, args); }
+
+        [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+        private struct Startup
+        {
+            public uint cb;
+            public string reserved, desktop, title;
+            public uint x, y, w, h, columns, rows, fill, flags;
+            public ushort show, cbReserved2;
+            public IntPtr reserved2, input, output, error;
+        }
+        [StructLayout(LayoutKind.Sequential)]
+        private struct Info { public IntPtr process, thread; public uint pid, tid; }
+        [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern IntPtr CreateDesktop(string desktop, string device, IntPtr mode, uint flags, uint access, IntPtr sa);
+        [DllImport("user32.dll")] private static extern bool CloseDesktop(IntPtr desktop);
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
+        private static extern bool CreateProcess(string image, StringBuilder command, IntPtr pa, IntPtr ta, bool inherit, uint flags, IntPtr env, string dir, ref Startup startup, out Info process);
+        [DllImport("kernel32.dll")] private static extern uint WaitForSingleObject(IntPtr h, uint ms);
+        [DllImport("kernel32.dll")] private static extern bool GetExitCodeProcess(IntPtr h, out uint code);
+        [DllImport("kernel32.dll")] private static extern bool CloseHandle(IntPtr obj);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr FindWindow(string cls, string text);
+        [DllImport("user32.dll")] private static extern bool EnumChildWindows(IntPtr h, Native.EnumProc callback, IntPtr data);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern int GetClassName(IntPtr h, StringBuilder cls, int len);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern IntPtr SendMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+        [DllImport("user32.dll", EntryPoint = "SendMessageW", CharSet = CharSet.Unicode)] private static extern IntPtr SendText(IntPtr h, uint msg, IntPtr w, StringBuilder l);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] private static extern bool PostMessage(IntPtr h, uint msg, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] private static extern IntPtr GetParent(IntPtr h);
+        [DllImport("user32.dll")] private static extern int GetDlgCtrlID(IntPtr h);
+    }
+}
+
+
+
+
