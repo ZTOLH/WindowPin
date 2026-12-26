@@ -1,3 +1,5 @@
+**简体中文** · [English](README.en.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Italiano](README.it.md)
+
 # WindowPin · 窗口置顶
 
 输入窗口编号，按 `Enter` 让它保持在最上层。打开「无边框全屏」即可覆盖该窗口所在的整个显示器；关闭后只置顶，不改变尺寸。**在 0.6 秒内连按两次 `Esc` 还原目标，并重新打开选窗界面。**

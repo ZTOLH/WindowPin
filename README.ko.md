@@ -1,0 +1,39 @@
+[简体中文](README.md) · [English](README.en.md) · **한국어** · [日本語](README.ja.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Italiano](README.it.md)
+
+# WindowPin — 창 항상 맨 위 고정
+
+창 번호나 제목으로 선택한 뒤 Enter를 누르면 항상 맨 위에 고정됩니다. 테두리 없는 전체 화면을 지원하며 0.6초 이내에 Esc를 두 번 누르면 복원됩니다. Windows 및 Linux X11 버전 제공.
+
+## 주요 기능
+
+- 번호·제목·앱 이름으로 선택, Ctrl+F 검색, F5 새로고침, ↑/↓ 이동, 실시간 미리보기
+- 맨 위 고정 또는 해당 모니터를 덮는 테두리 없는 전체 화면, 200 ms마다 최상위 유지
+- Windows 2.1 프리뷰: 트레이로 숨기기, 복원, 최소화, 맨 아래로 보내기 지원
+- 보조 창 표시/숨기기 가능; 창 제목과 미리보기는 로컬에서만 사용되며 저장·업로드되지 않음
+
+## 빠른 시작
+
+Windows: [Releases](https://github.com/ZTOLH/WindowPin/releases)에서 `WindowPin.exe` 또는 설치 프로그램을 받아 실행합니다.
+Linux x86-64 / X11(GTK 3.24, XComposite, EWMH 필요):
+```sh
+chmod +x ./windowpin && ./windowpin
+```
+Debian / Ubuntu: `sudo apt install ./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
+0.6초 이내에 `Esc`를 두 번 눌러 고정 해제 및 목록 복귀, Windows는 트레이 아이콘 우클릭 → 종료.
+
+## 시스템 요구 사항
+
+Windows 10/11 + .NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH 및 한글 글꼴.
+
+## 참고 사항
+
+- Windows 실행 파일과 설치 프로그램은 코드 서명되지 않았으므로 SHA-256을 확인하세요. 자동 시작이나 백그라운드 서비스를 추가하지 않습니다.
+- Linux는 X11 세션만 지원하며 기본 Wayland 창은 제어할 수 없습니다.
+
+## 라이선스 및 출처
+
+저장소 내 고지 참고; 빌드 스크립트: `build-windows.ps1`, `build-linux.sh`.
+
+---
+
+자세한 내용, 스크린샷 및 기술 설명은 [전체 중국어 문서](README.md)
