@@ -1,0 +1,36 @@
+[简体中文](README.md) · [English](README.en.md) · [한국어](README.ko.md) · [日本語](README.ja.md) · [Русский](README.ru.md) · [Español](README.es.md) · [Français](README.fr.md) · [Deutsch](README.de.md) · [Português](README.pt.md) · [Italiano](README.it.md) · [हिन्दी](README.hi.md) · [বাংলা](README.bn.md) · [Bahasa Indonesia](README.id.md) · [اردو](README.ur.md) · [Nigerian Pidgin](README.pcm.md) · [مصرى](README.ar.md) · [मराठी](README.mr.md) · [Tiếng Việt](README.vi.md) · **తెలుగు** · [Kiswahili](README.sw.md) · [Hausa](README.ha.md) · [Türkçe](README.tr.md) · [لہندا پنجابی](README.pa.md) · [தமிழ்](README.ta.md) · [粵語](README.yue.md) · [吳語](README.wuu.md) · [فارسی (ایران)](README.fa.md) · [ไทย](README.th.md) · [ગુજરાતી](README.gu.md) · [ಕನ್ನಡ](README.kn.md)
+
+# WindowPin — ఎల్లప్పుడూ పైన ఉండే విండో
+
+నంబర్ లేదా శీర్షికతో విండోను ఎంచుకుని Enter నొక్కండి — అది ఎల్లప్పుడూ పైన ఉంటుంది. సరిహద్దులేని ఫుల్‌స్క్రీన్ ఉంది, మరియు 0.6 s లో Esc రెండుసార్లు నొక్కితే మునుపటి విండోకు తిరిగి వస్తుంది. Windows, Linux X11 కోసం.
+
+## ముఖ్య లక్షణాలు
+
+- ఇండెక్స్, శీర్షిక లేదా యాప్ పేరుతో ఎంపిక; Ctrl+F వెతుకులాట, F5 రీఫ్రెష్, ↑/↓ నావిగేషన్, లైవ్ ప్రివ్యూ
+- పైన పిన్ చేయండి లేదా లక్ష్య మానిటర్‌ను కప్పే సరిహద్దులేని ఫుల్‌స్క్రీన్; ప్రతి 200 ms కి టాప్‌మోస్ట్ నిలుపుతుంది
+- Windows 2.1 ప్రివ్యూలో ట్రేకి దాచడం, ట్రే నుండి తిరిగి తీసుకరావడం, మినిమైజ్, కిందికి పంపడం జోడించారు
+- సహాయక విండోలను చూపించడం/దాచడం ఎంపిక; విండో శీర్షికలు, ప్రివ్యూలు స్థానికంగానే ఉంటాయి, ఎప్పుడూ భద్రపరచబడవు లేదా అప్‌లోడ్ కావు
+
+## త్వరిత ప్రారంభం
+
+Windows: [Releases](https://github.com/ZTOLH/WindowPin/releases) నుండి `WindowPin.exe` లేదా ఇన్‍స్టాలర్ డౌన్‍లోడ్ చేసి నడపండి.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH కంపోజిటింగ్ WM అవసరం):
+```sh
+chmod +x ./windowpin && ./windowpin
+```
+Debian / Ubuntu: `sudo apt install ./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
+పిన్ తీసి ఎంపికకు తిరిగి రావడానికి 0.6 s లో `Esc` రెండుసార్లు నొక్కండి; Windows లో ట్రే ఐకాన్‌పై కుడి-క్లిక్ చేసి నిష్క్రమించండి.
+
+## సిస్టమ్ అవసరాలు
+
+.NET Framework 4.x తో Windows 10/11; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH మరియు CJK ఫాంట్లు.
+
+## గమనికలు
+
+- Windows బైనరీ, ఇన్‍స్టాలర్‌కు సంతకం లేదు; SHA-256 ధృవీకరించండి. స్టార్టప్ ఎంట్రీ లేదా బ్యాక్‍గ్రౌండ్ సర్వీస్ జోడించబడదు.
+- Linux కేవలం X11 సెషన్లకు మాత్రమే మద్దతు ఇస్తుంది; స్థానిక Wayland విండోలను నియంత్రించలేము.
+
+---
+
+పూర్తి వివరాలు, స్క్రీన్‌షాట్లు మరియు సాంకేతిక గమనికల కోసం చూడండి [పూర్తి చైనీస్ డాక్యుమెంటేషన్](README.md)
+
