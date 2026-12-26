@@ -14,6 +14,7 @@ namespace WindowPin
         internal readonly bool Auxiliary;
         internal readonly string Caption, App;
         readonly uint tid, pid;
+        internal uint Pid { get { return pid; } }
 
         internal WindowEntry(IntPtr handle, int number, string caption, string app, uint tid, uint pid, bool auxiliary = false)
         {
@@ -74,6 +75,8 @@ namespace WindowPin
         [DllImport("user32.dll")] static extern IntPtr MonitorFromRect(ref Rect rect, uint flags);
         [DllImport("user32.dll")] static extern bool GetLayeredWindowAttributes(IntPtr hwnd, out uint key, out byte alpha, out uint flags);
         [DllImport("user32.dll")] internal static extern bool IsWindowVisible(IntPtr hwnd);
+        [DllImport("user32.dll")] internal static extern bool ShowWindowAsync(IntPtr hwnd, int command);
+        [DllImport("user32.dll")] internal static extern bool SetForegroundWindow(IntPtr hwnd);
         [DllImport("user32.dll")] internal static extern bool IsIconic(IntPtr hwnd);
         [DllImport("user32.dll")] internal static extern bool IsZoomed(IntPtr hwnd);
         [DllImport("user32.dll")] internal static extern bool IsHungAppWindow(IntPtr hwnd);
@@ -96,6 +99,70 @@ namespace WindowPin
         [DllImport("dwmapi.dll")] internal static extern int DwmUnregisterThumbnail(IntPtr thumbnail);
         [DllImport("dwmapi.dll")] internal static extern int DwmQueryThumbnailSourceSize(IntPtr thumbnail, out Size size);
         [DllImport("dwmapi.dll")] internal static extern int DwmUpdateThumbnailProperties(IntPtr thumbnail, ref Thumbnail properties);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)]
+        static extern IntPtr SendMessageTimeout(IntPtr hwnd, uint message, IntPtr parameter, IntPtr dpi,
+            uint flags, uint milliseconds, out IntPtr value);
+        [DllImport("user32.dll", EntryPoint = "GetClassLongPtrW")]
+        static extern IntPtr GetClassIcon64(IntPtr hwnd, int index);
+        [DllImport("user32.dll", EntryPoint = "GetClassLongW")]
+        static extern IntPtr GetClassIcon32(IntPtr hwnd, int index);
+        [DllImport("user32.dll", EntryPoint = "LoadIconW")]
+        static extern IntPtr LoadSharedIcon(IntPtr module, IntPtr name);
+
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] internal static extern uint RegisterWindowMessage(string name);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] internal static extern bool SetProp(IntPtr hwnd, string name, IntPtr value);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] internal static extern IntPtr RemoveProp(IntPtr hwnd, string name);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern IntPtr GetProp(IntPtr hwnd, string name);
+        [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr w, IntPtr l);
+        [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(uint pid);
+
+        internal static bool TryOpenPicker(string marker, uint message)
+        {
+            if (message == 0) return false;
+            bool sent = false;
+            EnumWindows(delegate(IntPtr hwnd, IntPtr data) {
+                if (GetProp(hwnd, marker) == IntPtr.Zero) return true;
+                uint pid;
+                if (GetWindowThreadProcessId(hwnd, out pid) == 0) return true;
+                // Grant only the WindowPin instance we found permission to come forward.
+                AllowSetForegroundWindow(pid);
+                sent = PostMessage(hwnd, message, IntPtr.Zero, IntPtr.Zero);
+                return !sent;
+            }, IntPtr.Zero);
+            return sent;
+        }
+
+        internal static Icon CopyWindowIcon(IntPtr hwnd)
+        {
+            if (hwnd == IntPtr.Zero || IsHungAppWindow(hwnd)) return null;
+            IntPtr generic = LoadSharedIcon(IntPtr.Zero, new IntPtr(32512)); // IDI_APPLICATION, not an app-specific icon.
+            // Prefer the actual window icon, since windows in the same process may have different icons.
+            foreach (int kind in new[] { 2, 0, 1 }) // ICON_SMALL2, ICON_SMALL, ICON_BIG
+            {
+                IntPtr handle;
+                if (SendMessageTimeout(hwnd, 0x007F, new IntPtr(kind), IntPtr.Zero, 3, 40, out handle) == IntPtr.Zero)
+                    break; // Don't send repeated requests to an unresponsive GUI thread.
+                var copy = CloneIcon(handle, generic);
+                if (copy != null) return copy;
+            }
+            foreach (int field in new[] { -34, -14 }) // GCLP_HICONSM, GCLP_HICON
+            {
+                var handle = IntPtr.Size == 8 ? GetClassIcon64(hwnd, field) : GetClassIcon32(hwnd, field);
+                var copy = CloneIcon(handle, generic);
+                if (copy != null) return copy;
+            }
+            return null;
+        }
+
+        static Icon CloneIcon(IntPtr handle, IntPtr generic)
+        {
+            if (handle == IntPtr.Zero || handle == generic) return null;
+            // The HWND owns the original HICON. Keep an independent copy for as long as the tray entry exists.
+            try { using (var borrowed = Icon.FromHandle(handle)) return (Icon)borrowed.Clone(); }
+            catch (ArgumentException) { return null; }
+            catch (ExternalException) { return null; }
+        }
 
         internal static void UsePhysicalPixels()
         {

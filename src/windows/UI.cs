@@ -69,6 +69,29 @@ namespace WindowPin
                         new Point(4,-2), new Point(7,2), new Point(-7,2), new Point(-4,-2), new Point(-4,-7) });
                     g.DrawLine(pen, 0, 2, 0, 10);
                 }
+                if (name == "menu") g.DrawLines(pen, new Point[] { new Point(6,9), new Point(12,15), new Point(18,9) });
+                if (name == "tray")
+                {
+                    g.DrawLines(pen, new Point[] { new Point(3,14), new Point(3,20), new Point(21,20), new Point(21,14) });
+                    g.DrawLine(pen, 12, 4, 12, 15);
+                    g.DrawLines(pen, new Point[] { new Point(8,11), new Point(12,15), new Point(16,11) });
+                }
+                if (name == "minimize")
+                {
+                    g.DrawRectangle(pen, 4, 5, 16, 14);
+                    g.DrawLine(pen, 8, 14, 16, 14);
+                }
+                if (name == "lower")
+                {
+                    g.DrawLines(pen, new Point[] { new Point(6,10), new Point(12,16), new Point(18,10) });
+                    g.DrawLine(pen, 5, 20, 19, 20);
+                }
+                if (name == "exit")
+                {
+                    g.DrawLines(pen, new Point[] { new Point(11,4), new Point(4,4), new Point(4,20), new Point(11,20) });
+                    g.DrawLine(pen, 9, 12, 21, 12);
+                    g.DrawLines(pen, new Point[] { new Point(17,8), new Point(21,12), new Point(17,16) });
+                }
                 if (name == "find") { g.DrawEllipse(pen, 3, 3, 13, 13); g.DrawLine(pen, 15, 15, 21, 21); }
                 if (name == "clear") { g.DrawLine(pen, 6, 6, 18, 18); g.DrawLine(pen, 6, 18, 18, 6); }
                 if (name == "tick") { pen.Width = 2.5f; g.DrawLines(pen, new Point[] {new Point(5,12), new Point(10,17), new Point(20,7)}); }

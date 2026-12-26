@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("WindowPin")]
 [assembly: AssemblyCompany("ZTOLH")]
 [assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.0.0.2")]
-[assembly: AssemblyInformationalVersion("2.0.0-rc.2")]
+[assembly: AssemblyFileVersion("2.1.0.6")]
+[assembly: AssemblyInformationalVersion("2.1.0-preview.6")]
 
 namespace WindowPin
 {
@@ -21,29 +21,47 @@ namespace WindowPin
             try { Run(); }
             catch (Exception ex)
             {
+#if ISOLATED_TEST
+                System.IO.File.AppendAllText(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "isolated-errors.log"), ex.ToString() + Environment.NewLine);
+#else
                 MessageBox.Show(ex.GetBaseException().Message, "WindowPin", MessageBoxButtons.OK, MessageBoxIcon.Error);
+#endif
                 Environment.ExitCode = 1;
             }
         }
 
+#if ISOLATED_TEST
+        const string InstanceName = "WindowPin.Codex.IsolatedTest.743390AA";
+#else
+        const string InstanceName = "WindowPin.Codex.743390AA";
+#endif
+        internal static string PickerMarker { get { return InstanceName + ".Picker"; } }
+        internal static readonly uint OpenPickerMessage = Native.RegisterWindowMessage(InstanceName + ".Open");
+
         static void Run()
         {
             Native.UsePhysicalPixels();
-            Application.EnableVisualStyles();
-            Application.SetCompatibleTextRenderingDefault(false);
-            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+            if (Native.TryOpenPicker(PickerMarker, OpenPickerMessage)) return;
             bool first;
-            using (var instance = new Mutex(true, @"Local\WindowPin.Codex.743390AA", out first))
+            using (var instance = new Mutex(true, @"Local\" + InstanceName, out first))
             {
                 if (!first)
                 {
-                    MessageBox.Show("持续置顶工具已在运行，请先退出已有窗口。", "窗口持续置顶");
+                    // A rapid second click can arrive before the original form has an HWND.
+                    for (int i = 0; i < 20; i++)
+                    {
+                        if (Native.TryOpenPicker(PickerMarker, OpenPickerMessage)) return;
+                        Thread.Sleep(50);
+                    }
+                    MessageBox.Show("WindowPin 已在运行。可以通过通知区域打开已有窗口；若正在运行旧版，请先退出旧版。", "窗口持续置顶");
                     return;
                 }
                 try
                 {
-                    using (var form = new PinForm())
-                        Application.Run(form);
+                    Application.EnableVisualStyles();
+                    Application.SetCompatibleTextRenderingDefault(false);
+                    Application.SetUnhandledExceptionMode(UnhandledExceptionMode.ThrowException);
+                    using (var form = new PinForm()) Application.Run(form);
                 }
                 finally { instance.ReleaseMutex(); }
             }

@@ -74,6 +74,7 @@ namespace WindowPin
             Native.UsePhysicalPixels();
             Application.EnableVisualStyles();
             TestSwitch(exe);
+            TestMenus(exe);
             using (var a = new Form { Text = "测试目标 A", StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(100, 100, 360, 250) })
             using (var b = new Form { Text = "测试目标 B", TopMost = true })
             {
@@ -107,14 +108,40 @@ namespace WindowPin
                     Pump(350);
                     Check(a.WindowState == FormWindowState.Minimized, "pin did not force-restore a minimized target");
                     a.WindowState = FormWindowState.Normal;
-                    Check(PostMessage(picker, 0x10, IntPtr.Zero, IntPtr.Zero), "manual close posted");
-                    Until(delegate { return child.HasExited && !Native.IsTopmost(a.Handle); }, "normal exit restored a non-topmost target");
+                    Check(PostMessage(picker, 0x112, new IntPtr(0xF060), IntPtr.Zero), "title-bar close posted");
+                    Until(delegate { return !Native.IsWindowVisible(picker) && !Native.IsTopmost(a.Handle); }, "close button parked picker and restored target");
+                    Check(!child.HasExited, "close button did not terminate WindowPin");
                     Check(a.Bounds == bounds, "normal exit restored size/location: " + a.Bounds);
                     Check((Native.GetWindowLong(a.Handle, Native.Style) & Native.Frame) == frame, "normal exit restored frame");
                     Check((Native.GetWindowLong(a.Handle, Native.ExStyle) & Native.Edges) == edges, "normal exit restored edge style");
+                    Pump(500);
+                    Console.WriteLine("Parked process " + pid + " alive=" + !child.HasExited + ", current HWND=" + FindWindow(null,"窗口持续置顶") + ", original=" + picker);
+                    Check(!child.HasExited, "original process remains alive after parking");
+                    var reopen = Spawn(exe, desktop);
+                    try
+                    {
+                        Until(delegate { return WaitForSingleObject(reopen.process, 0) == 0; }, "second launch returned without leaving another copy", 7500);
+                        uint code;
+                        Check(GetExitCodeProcess(reopen.process, out code) && code == 0, "second launch sent open request");
+                    }
+                    finally {
+                        try {
+                            if (WaitForSingleObject(reopen.process, 0) != 0)
+                                using (var fixture = Process.GetProcessById((int)reopen.pid)) fixture.Kill();
+                        }
+                        finally { CloseHandle(reopen.process); }
+                    }
+                    Until(delegate { return Native.IsWindowVisible(picker) && !child.HasExited; }, "second launch reopened the original parked window");
+                    uint samePid;
+                    Native.GetWindowThreadProcessId(picker, out samePid);
+                    Check(samePid == (uint)pid, "taskbar-equivalent launch preserved original process and HWND");
                 }
-                finally { if (!child.HasExited) { PostMessage(picker, 0x10, IntPtr.Zero, IntPtr.Zero); Pump(250); } }
-                Console.WriteLine("PASS: actual .exe launched on the isolated desktop; numbered menu, cross-process pin, repeated Z-order enforcement, minimize, and manual restore");
+                finally {
+                    // Only the fixture child created by Launch; never signal an existing user instance.
+                    if (!child.HasExited) { PostMessage(picker, 0x10, IntPtr.Zero, IntPtr.Zero); Pump(250); }
+                    if (!child.HasExited) { child.Kill(); child.WaitForExit(2000); }
+                }
+                Console.WriteLine("PASS: actual .exe launched on the isolated desktop; numbered menu, cross-process pin, repeated Z-order enforcement, minimize, and reopening the parked instance from a second launch");
 
                 using (var local = new PinForm())
                 {
@@ -187,6 +214,8 @@ namespace WindowPin
                     }
                     Console.WriteLine("PASS: four pins on one picker, Esc + button return, restored window, selection, focusable input, preview, dimensions, preferences");
                 }
+                TestTray(a, b);
+                TestTrayPlaceholder();
                 using (var local = new PinForm())
                 {
                     local.Show();
@@ -225,6 +254,121 @@ namespace WindowPin
                 }
             }
         }
+        private static void TestTray(Form a, Form b)
+        {
+            using (var local = new PinForm())
+            using (var other = new Form { Text = "托盘测试 · 最小化窗口" })
+            {
+                local.Show();
+                other.Show();
+                a.Icon = SystemIcons.Warning;
+                b.Icon = SystemIcons.Information;
+                other.WindowState = FormWindowState.Minimized;
+                b.WindowState = FormWindowState.Maximized;
+                Rectangle bounds = a.Bounds;
+                var search = (TextBox)Field(local, "number");
+                var tray = (TrayWindows)Field(local, "tray");
+                Invoke(local, "RefreshList");
+                search.Text = a.Text;
+                local.BackgroundAction(0);
+                Until(delegate { return !Native.IsWindowVisible(a.Handle) && !Native.IsWindowVisible(b.Handle) &&
+                    !Native.IsWindowVisible(other.Handle); }, "tray hid all three normal windows, including minimized window");
+                Check(local.Visible && tray.Any, "picker remains available as recovery path");
+                var group = ((System.Collections.IList)PrivateField(tray, "groups"))[0];
+                var notification = (NotifyIcon)group.GetType().GetField("Icon", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(group);
+                using (var original = a.Icon.ToBitmap())
+                using (var sibling = b.Icon.ToBitmap())
+                using (var actual = notification.Icon.ToBitmap())
+                {
+                    Check(actual.GetPixel(actual.Width/2, actual.Height/2) == original.GetPixel(original.Width/2, original.Height/2),
+                        "tray uses selected application's window icon");
+                    Check(actual.GetPixel(actual.Width/2, actual.Height/2) != sibling.GetPixel(sibling.Width/2, sibling.Height/2),
+                        "tray does not use the other window's icon");
+                }
+                ClickTrayIcon(notification);
+                Until(delegate { return Native.IsWindowVisible(a.Handle) && Native.IsWindowVisible(b.Handle) &&
+                    Native.IsWindowVisible(other.Handle) && !tray.Any; }, "tray restored all windows");
+                Check(notification.Visible && ((System.Collections.IList)PrivateField(tray, "groups")).Count == 1,
+                    "single left click restores but does not remove tray icon");
+                Check(a.Bounds == bounds && Native.IsZoomed(b.Handle) && Native.IsIconic(other.Handle), "tray restored geometry and display states");
+                Invoke(local, "RefreshList");
+                search.Text = a.Text;
+                local.BackgroundAction(7);
+                Until(delegate { return Native.IsIconic(a.Handle); }, "minimize command");
+                a.WindowState = FormWindowState.Normal;
+                b.WindowState = FormWindowState.Normal;
+                local.BackgroundAction(-1);
+                Until(delegate { return !Before(a.Handle, local.Handle) && !Native.IsIconic(a.Handle); }, "lower command");
+                local.BackgroundAction(0);
+                Until(delegate { return !Native.IsWindowVisible(a.Handle); }, "second hide");
+                var groups = (System.Collections.IList)PrivateField(tray, "groups");
+                Check(groups.Count == 1 && object.ReferenceEquals(groups[0], group), "second hide reuses tray shortcut");
+                Pump(260); // Let the tray observe the application's fully hidden state before it opens itself.
+                Check(Native.ShowWindowAsync(a.Handle, 4) && Native.ShowWindowAsync(b.Handle, 4) &&
+                    Native.ShowWindowAsync(other.Handle, 4), "simulate application restoring its own windows");
+                Until(delegate { return Native.IsWindowVisible(a.Handle) && !tray.Any; }, "self-reopened application is no longer marked hidden");
+                Check(notification.Visible && groups.Count == 1, "application reopening itself does not remove retained tray icon");
+                Invoke(local, "RefreshList");
+                search.Text = a.Text;
+                local.BackgroundAction(0);
+                Until(delegate { return !Native.IsWindowVisible(a.Handle); }, "third hide");
+                ClickTrayIcon(notification, true);
+                Until(delegate { return Native.IsWindowVisible(a.Handle) && !tray.Any; }, "double-click brings back application without clearing its tray icon");
+                Check(notification.Visible && groups.Count == 1, "double-click keeps tile");
+                Invoke(local, "RefreshList");
+                search.Text = a.Text;
+                local.BackgroundAction(0);
+                Until(delegate { return !Native.IsWindowVisible(a.Handle); }, "hide again before explicit exit");
+                local.Close();
+                Check(!local.IsDisposed && !local.Visible && tray.Any, "X hides the picker but does not exit or restore its hidden targets");
+                var main = (NotifyIcon)Field(local, "pickerIcon");
+                ClickTrayIcon(main);
+                Check(local.Visible && main.Visible, "single click opens picker and leaves its icon in the tray");
+                local.Close();
+                var exit = notification.ContextMenuStrip.Items[2];
+                Check(exit.Text == "退出", "application tray icon has an explicit exit command");
+                exit.PerformClick();
+                Until(delegate { return local.IsDisposed && Native.IsWindowVisible(a.Handle) && Native.IsWindowVisible(b.Handle); },
+                    "explicit tray exit restores hidden targets and disposes picker");
+                Check(groups.Count == 0, "explicit exit cleared retained tray shortcuts");
+            }
+            Console.WriteLine("PASS: tray survives single click, double-click and app self-reopen; X parks picker; explicit Exit restores and closes");
+        }
+
+        private static void ClickTrayIcon(NotifyIcon icon, bool twice = false)
+        {
+            var handler = typeof(NotifyIcon).GetMethod(twice ? "OnMouseDoubleClick" : "OnMouseClick", BindingFlags.Instance | BindingFlags.NonPublic);
+            handler.Invoke(icon, new object[] { new MouseEventArgs(MouseButtons.Left, twice ? 2 : 1, 0, 0, 0) });
+        }
+
+        private static object PrivateField(object instance, string name)
+        { return instance.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(instance); }
+
+        private static void TestTrayPlaceholder()
+        {
+            var target = new NativeWindow(); // WinForms' bare native class has no custom icon.
+            target.CreateHandle(new CreateParams { Caption = "无图标窗口", Style = 0x10CF0000, X = 80, Y = 80, Width = 360, Height = 260 });
+            try
+            {
+                using (var form = new Form())
+                using (var tray = new TrayWindows(delegate { }, delegate { }, delegate { }))
+                {
+                    form.Show();
+                    var entry = Native.ListWindows(form.Handle).Find(w => w.Handle == target.Handle);
+                    Check(entry != null && !entry.Auxiliary, "iconless app window appears in list");
+                    using (var copy = Native.CopyWindowIcon(target.Handle)) Check(copy == null, "no custom icon in native class");
+                    Check(tray.HideProcess(entry, form.Handle) > 0, "hide iconless window");
+                    var group = ((System.Collections.IList)PrivateField(tray, "groups"))[0];
+                    var notification = (NotifyIcon)group.GetType().GetField("Icon", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(group);
+                    Check(object.ReferenceEquals(notification.Icon, PrivateField(tray, "placeholder")), "notification uses explicit placeholder");
+                    tray.RestoreAll();
+                    Until(delegate { return Native.IsWindowVisible(target.Handle) && !tray.Any; }, "placeholder entry still restores window");
+                }
+            }
+            finally { target.DestroyHandle(); }
+            Console.WriteLine("PASS: iconless window uses crossed-window placeholder and restores normally");
+        }
+
         private static void TestFilter(PinForm form, Form target)
         {
             var rows = (ListBox)Field(form, "list");
@@ -264,6 +408,56 @@ namespace WindowPin
             }
             Invoke(form,"RefreshList");
             Console.WriteLine("PASS: nonactivating layered overlay, tool and offscreen helpers filtered; minimized app, numbering, query and selection preserved");
+        }
+
+        private static void TestMenus(string exe)
+        {
+            using (var target = new Form { Text = "测试菜单目标" })
+            using (var picker = new PinForm())
+            {
+                target.Show(); picker.Show();
+                var list = (ListBox)Field(picker, "list");
+                Until(delegate { return list.Items.Count > 0; }, "menu fixture window listed");
+                ((TextBox)Field(picker, "number")).Text = target.Text;
+                Check(list.SelectedItem != null, "opened actions for a selected window");
+                ((Button)Field(picker, "more")).PerformClick();
+                var actions = (ContextMenuStrip)Field(picker, "actions");
+                Until(delegate { return actions.Visible; }, "actual actions popup opens");
+                Check(actions.Items[0].Bounds.Right < actions.ClientSize.Width, "menu width fits the full labels");
+                Check(actions.Items.Count == 7 && !actions.Items[4].Enabled && actions.Items[6].Text == "退出",
+                    "menu groups, unavailable restore and explicit exit");
+                actions.Items[0].Select();
+                actions.Update();
+                using (var bmp = new Bitmap(actions.Width, actions.Height))
+                {
+                    actions.DrawToBitmap(bmp, new Rectangle(Point.Empty, bmp.Size));
+                    bmp.Save(Path.Combine(Path.GetDirectoryName(exe), "menu-preview.png"), System.Drawing.Imaging.ImageFormat.Png);
+                    if (!SystemInformation.HighContrast)
+                    {
+                        var first = actions.Items[0].Bounds;
+                        int x = first.X + Ink.P(8), y = first.Y + first.Height/2;
+                        Check(bmp.GetPixel(x,y).ToArgb() == Ink.Tint.ToArgb(), "rounded highlighted row painted with WindowPin tint: " + bmp.GetPixel(x,y) + "; selected=" + actions.Items[0].Selected + "; enabled=" + actions.Items[0].Enabled + "; bounds="+first);
+                    }
+                }
+                actions.Close();
+                Check(picker.Visible && !actions.Visible, "menu can dismiss without activating commands");
+            }
+            foreach (float scale in new float[] {1f, 1.25f, 1.5f, 1.75f, 2f})
+            {
+                Ink.Init(scale);
+                int opens = 0, exits = 0;
+                using (var trayMenu = TrayWindows.CreateMenu(delegate { opens++; }, delegate { exits++; }))
+                {
+                    var open = (ToolStripMenuItem)trayMenu.Items[0];
+                    var exit = (ToolStripMenuItem)trayMenu.Items[2];
+                    Check(open.Height == Ink.P(38) && exit.Height == Ink.P(38), "DPI-scaled popup targets");
+                    Check(TextRenderer.MeasureText(open.Text, open.Font).Width < open.Width - Ink.P(50), "tray menu label fits at DPI " + scale + ": " + TextRenderer.MeasureText(open.Text, open.Font).Width + "/" + open.Width);
+                    open.PerformClick();
+                    exit.PerformClick();
+                    Check(opens == 1 && exits == 1, "styled tray menu preserves native item activation");
+                }
+            }
+            Console.WriteLine("PASS: actual More menu, styled highlight, disabled restore, and tray menu layout/activation at five DPI scales");
         }
 
         private static void TestSwitch(string exe)
@@ -533,7 +727,7 @@ namespace WindowPin
             }
         }
 
-        private static IntPtr Launch(string path, string desktop, out int childPid)
+        private static Info Spawn(string path, string desktop)
         {
             string cmd = path;
             var start = new Startup { cb = (uint)Marshal.SizeOf(typeof(Startup)), desktop = @"winsta0\" + desktop };
@@ -542,6 +736,12 @@ namespace WindowPin
             if (!CreateProcess(cmd, cmdLine, IntPtr.Zero, IntPtr.Zero, false, 0x08000000, IntPtr.Zero, Path.GetDirectoryName(path), ref start, out proc))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
             CloseHandle(proc.thread);
+            return proc;
+        }
+
+        private static IntPtr Launch(string path, string desktop, out int childPid)
+        {
+            Info proc = Spawn(path, desktop);
             CloseHandle(proc.process);
             IntPtr picker = IntPtr.Zero;
             Until(delegate {
@@ -550,6 +750,7 @@ namespace WindowPin
             }, "launcher showed the window picker", 12000);
             uint pid;
             Native.GetWindowThreadProcessId(picker, out pid);
+            Check(pid == proc.pid, "first launcher owns picker HWND");
             childPid = (int)pid;
             return picker;
         }
@@ -651,6 +852,10 @@ namespace WindowPin
         [DllImport("user32.dll")] private static extern int GetDlgCtrlID(IntPtr h);
     }
 }
+
+
+
+
 
 
 

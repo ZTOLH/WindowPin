@@ -12,7 +12,12 @@ namespace WindowPin
     {
         readonly WindowList list = new WindowList();
         readonly TextBox number = new TextBox();
-        readonly ActionButton start, refresh, clear, stop, extras;
+        readonly ActionButton start, refresh, clear, stop, extras, more;
+        readonly WindowMenu actions;
+        readonly TrayWindows tray;
+        NotifyIcon pickerIcon;
+        ContextMenuStrip pickerMenu;
+        bool exitRequested;
         readonly FullSwitch full;
         readonly Label feedback = new Label();
         readonly ToolTip tip = new ToolTip();
@@ -38,6 +43,7 @@ namespace WindowPin
             using (var g = CreateGraphics())
                 Ink.Init(Math.Max(0.65f, Math.Min(g.DpiX / 96f, Math.Min((screen.Width-32)/888f, (screen.Height-55)/586f))));
             Font = Ink.Body;
+            actions = new WindowMenu(204);
             Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
             StartPosition = FormStartPosition.CenterScreen;
             FormBorderStyle = FormBorderStyle.FixedSingle;
@@ -50,7 +56,9 @@ namespace WindowPin
             extras = new ActionButton("显示隐藏窗口", "eye", false) { Bounds = Ink.R(578,28,154,38), TabIndex = 2 };
             refresh = new ActionButton("刷新列表", "reload", false) { Bounds = Ink.R(744,28,118,38), TabIndex = 3 };
             clear = new ActionButton("", "clear", false) { Bounds = Ink.R(477,102,30,28), AccessibleName = "清空搜索", Visible = false, TabStop = false };
-            start = new ActionButton("全屏置顶", "enter", true) { Bounds = Ink.R(RightX+20,455,286,48), TabIndex = 5 };
+            start = new ActionButton("全屏置顶", "enter", true) { Bounds = Ink.R(RightX+20,455,162,48), TabIndex = 5 };
+            more = new ActionButton("更多操作", "menu", false) { Bounds = Ink.R(RightX+192,455,114,48), TabIndex = 6 };
+            tray = new TrayWindows(TrayChanged, OpenPicker, ExitWindowPin);
             stop = new ActionButton("解除置顶并返回", null, true) { Bounds = Ink.R(26,153,378,44), Visible = false };
             full = new FullSwitch { Bounds = Ink.R(RightX+20,394,286,42), TabIndex = 4 };
             number.TabIndex = 0;
@@ -74,7 +82,7 @@ namespace WindowPin
             feedback.Font = Ink.Small;
             feedback.AutoEllipsis = true;
             feedback.UseMnemonic = false;
-            Controls.AddRange(new Control[] { number, list, extras, refresh, full, start, clear, stop, feedback });
+            Controls.AddRange(new Control[] { number, list, extras, refresh, full, start, more, clear, stop, feedback });
             tip.SetToolTip(extras, "显示或收起覆盖层、工具窗口等辅助项，不会改变其他应用的可见性。");
             tip.SetToolTip(refresh, "刷新窗口列表 (F5)");
             tip.SetToolTip(full, "开启后覆盖任务栏，关闭后只置顶、不改变大小。");
@@ -109,6 +117,23 @@ namespace WindowPin
             };
             refresh.Click += delegate { RefreshList(); };
             start.Click += delegate { StartPin(); };
+            var hide = actions.Row("收起应用到托盘", "tray", delegate { BackgroundAction(0); });
+            var minimize = actions.Row("最小化窗口", "minimize", delegate { BackgroundAction(7); });
+            var lower = actions.Row("窗口置底", "lower", delegate { BackgroundAction(-1); });
+            actions.Divider();
+            var restore = actions.Row("恢复全部托盘窗口", "reload", delegate {
+                tray.RestoreAll();
+                Say(tray.Any ? "已请求恢复；如仍有未恢复的窗口，可稍后重试。" : "已恢复全部托盘窗口。", false);
+            });
+            actions.Divider();
+            actions.Row("退出", "exit", delegate { ExitWindowPin(); }, true);
+            more.Click += delegate {
+                var current = Selected;
+                hide.Enabled = current != null && !current.Auxiliary;
+                minimize.Enabled = lower.Enabled = current != null;
+                restore.Enabled = tray.Any;
+                actions.Show(more, new Point(more.Width, more.Height + Ink.P(4)), ToolStripDropDownDirection.BelowLeft);
+            };
             full.CheckedChanged += delegate { start.Text = full.Checked ? "全屏置顶" : "仅置顶"; };
             stop.Click += delegate { ReturnToPicker(); };
             keyProc = OnKey;
@@ -263,6 +288,7 @@ namespace WindowPin
             foreach (var w in entries) if (w.Auxiliary) ++hidden;
             string count = (number.Text.Trim().Length == 0 ? "共 " : "匹配 ") + list.Items.Count + " 个窗口";
             if (hidden > 0 && !showAuxiliary) count += "    ·    已隐藏 " + hidden + " 个";
+            if (tray.Any) count += "    ·    托盘可恢复";
             Say(count + "    ·    F5 刷新列表", false);
             if (item == previewItem && thumbnail != IntPtr.Zero) return;
             // Prepare the replacement before releasing the previous preview. Hover
@@ -299,6 +325,123 @@ namespace WindowPin
             if (thumbnail == IntPtr.Zero) return;
             Native.DwmUnregisterThumbnail(thumbnail);
             thumbnail = IntPtr.Zero;
+        }
+
+        void TrayChanged()
+        {
+            if (exitRequested && !tray.Any && !Disposing && !IsDisposed && IsHandleCreated)
+                BeginInvoke((Action)delegate { if (exitRequested && !IsDisposed) Close(); });
+            if (session != null || Disposing || IsDisposed || !IsHandleCreated) return;
+            var previous = Selected;
+            entries = Native.ListWindows(Handle);
+            RenderList(previous);
+        }
+
+        internal void BackgroundAction(int command)
+        {
+            if (session != null) return;
+            var current = Selected;
+            if (current == null || !current.StillExists() || !Native.IsWindowVisible(current.Handle) ||
+                Native.IsHungAppWindow(current.Handle))
+            {
+                Say("窗口已关闭或没有响应，请刷新后重试。", true);
+                return;
+            }
+            if (command == 0)
+            {
+                DropPreview();
+                int count = current.Auxiliary ? 0 : tray.HideProcess(current, Handle);
+                TrayChanged();
+                Say(count == 0 ? "无法收起此应用窗口。" : "已请求收起 " + count + " 个窗口；可点击托盘图标恢复。", count == 0);
+            }
+            else if (command == -1)
+            {
+                bool ok = Native.SetWindowPos(current.Handle, new IntPtr(1), 0, 0, 0, 0,
+                    Native.NoActivate | Native.KeepBounds | Native.Async);
+                Say(ok ? "已请求将选中窗口置底。" : "无法将窗口置底。", !ok);
+            }
+            else
+            {
+                bool ok = Native.ShowWindowAsync(current.Handle, 7); // SW_SHOWMINNOACTIVE
+                Say(ok ? "已请求最小化选中窗口。" : "无法最小化窗口。", !ok);
+            }
+        }
+
+        protected override void OnHandleCreated(EventArgs e)
+        {
+            base.OnHandleCreated(e);
+            Native.SetProp(Handle, Program.PickerMarker, new IntPtr(1));
+        }
+
+        protected override void OnHandleDestroyed(EventArgs e)
+        {
+            if (IsHandleCreated) Native.RemoveProp(Handle, Program.PickerMarker);
+            base.OnHandleDestroyed(e);
+        }
+
+        protected override void WndProc(ref Message m)
+        {
+            if (Program.OpenPickerMessage != 0 && m.Msg == (int)Program.OpenPickerMessage)
+            {
+                if (!Disposing && !IsDisposed) OpenPicker();
+                return;
+            }
+            base.WndProc(ref m);
+        }
+
+        internal void OpenPicker()
+        {
+            if (IsDisposed) return;
+            if (!Visible) Show();
+            WindowState = FormWindowState.Normal;
+            TrayChanged();
+            BringToFront();
+            Activate();
+        }
+
+        void ParkPicker()
+        {
+            if (pickerIcon == null)
+            {
+                pickerMenu = TrayWindows.CreateMenu(OpenPicker, ExitWindowPin);
+                pickerIcon = new NotifyIcon { Icon = Icon, Text = "WindowPin — 左键打开，右键退出", ContextMenuStrip = pickerMenu };
+                MouseEventHandler open = delegate(object sender, MouseEventArgs e) {
+                    if (e.Button == MouseButtons.Left) OpenPicker();
+                };
+                pickerIcon.MouseClick += open;
+                pickerIcon.MouseDoubleClick += open;
+                pickerIcon.Visible = true;
+            }
+            if (session != null) ReturnToPicker();
+            DropPreview();
+            Hide();
+        }
+
+        internal void ExitWindowPin()
+        {
+            if (IsDisposed) return;
+            exitRequested = true;
+            Close();
+        }
+
+        protected override void OnFormClosing(FormClosingEventArgs e)
+        {
+            if (!exitRequested && e.CloseReason == CloseReason.UserClosing)
+            {
+                e.Cancel = true;
+                ParkPicker();
+            }
+            else if (tray.Any)
+            {
+                tray.RestoreAll();
+                if (tray.Any && e.CloseReason != CloseReason.WindowsShutDown)
+                {
+                    e.Cancel = true;
+                    OpenPicker();
+                    Say("正在恢复托盘窗口。若窗口未响应，请稍后再点「退出」。", true);
+                }
+            }
+            base.OnFormClosing(e);
         }
 
         void StartPin()
@@ -417,6 +560,10 @@ namespace WindowPin
                 timer.Dispose();
                 DropPreview();
                 tip.Dispose();
+                actions.Dispose();
+                if (pickerIcon != null) pickerIcon.Dispose();
+                if (pickerMenu != null) pickerMenu.Dispose();
+                tray.Dispose();
             }
             base.Dispose(disposing);
         }
