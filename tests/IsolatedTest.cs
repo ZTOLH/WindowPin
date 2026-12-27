@@ -21,12 +21,33 @@ namespace WindowPin
         {
             try
             {
+                if ((args.Length == 0 || (args.Length == 1 && args[0] == "--close-pair")) &&
+                    Path.GetFileName(Assembly.GetExecutingAssembly().Location) == TrayFixtureExe)
+                {
+                    string folder = AppDomain.CurrentDomain.BaseDirectory;
+                    using (var instance = Process.GetCurrentProcess())
+                        File.AppendAllText(Path.Combine(folder, "launches.txt"), instance.Id.ToString(CultureInfo.InvariantCulture) + Environment.NewLine);
+                    if (File.Exists(Path.Combine(folder, "slow-start"))) Thread.Sleep(800);
+                    using (var icon = new Icon(typeof(TrayWindows).Assembly.GetManifestResourceStream("WindowPin.WindowHidden.ico")))
+                    using (var app = new Form { Text = TrayFixtureTitle, Icon = icon })
+                    using (var second = new Form { Text = TrayFixtureTitle + " 2", Icon = icon })
+                    {
+                        if (args.Length == 1) second.Show();
+                        Application.Run(app);
+                    }
+                    return 0;
+                }
                 if (args.Length == 2 && args[1].StartsWith("WindowPinTest_")) { OnDesktop(args[0], args[1]); return 0; }
                 if (args.Length != 1) throw new ArgumentException("Pass the full path of WindowPin.exe");
                 Run(Path.GetFullPath(args[0]));
                 return 0;
             }
-            catch (Exception ex) { Console.Error.WriteLine(ex); return 1; }
+            catch (Exception ex) {
+                Console.Error.WriteLine(ex.GetType().FullName + ": " + ex.Message);
+                var frames = new StackTrace(ex, false).GetFrames();
+                if (frames != null) foreach (var frame in frames) Console.Error.WriteLine(frame.GetMethod());
+                return 1;
+            }
         }
 
         public static void Run(string exe)
@@ -76,6 +97,10 @@ namespace WindowPin
             TestSwitch(exe);
             TestMenus(exe);
             TestTrayPlugin();
+            TestTrayRestartsOnlyOnClick(desktop);
+            TestManagedClose(desktop, null);
+            var chrome = Environment.GetEnvironmentVariable("WINDOWPIN_TEST_CHROME");
+            if (!string.IsNullOrEmpty(chrome)) TestManagedClose(desktop, chrome);
             using (var a = new Form { Text = "测试目标 A", StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(100, 100, 360, 250) })
             using (var b = new Form { Text = "测试目标 B", TopMost = true })
             {
@@ -109,42 +134,71 @@ namespace WindowPin
                     Pump(350);
                     Check(a.WindowState == FormWindowState.Minimized, "pin did not force-restore a minimized target");
                     a.WindowState = FormWindowState.Normal;
-                    Check(PostMessage(picker, 0x112, new IntPtr(0xF060), IntPtr.Zero), "title-bar close posted");
-                    Until(delegate { return !Native.IsWindowVisible(picker) && !Native.IsTopmost(a.Handle); }, "close button parked picker and restored target");
-                    Check(!child.HasExited, "close button did not terminate WindowPin");
-                    Check(a.Bounds == bounds, "normal exit restored size/location: " + a.Bounds);
-                    Check((Native.GetWindowLong(a.Handle, Native.Style) & Native.Frame) == frame, "normal exit restored frame");
-                    Check((Native.GetWindowLong(a.Handle, Native.ExStyle) & Native.Edges) == edges, "normal exit restored edge style");
-                    Pump(500);
-                    Console.WriteLine("Parked process " + pid + " alive=" + !child.HasExited + ", current HWND=" + FindWindow(null,"窗口持续置顶") + ", original=" + picker);
-                    Check(!child.HasExited, "original process remains alive after parking");
-                    var reopen = Spawn(exe, desktop);
-                    try
+                    // A desktop launch must expose the controls even with the pinned target covering the screen.
+                    LaunchAgain(exe, desktop);
+                    Until(delegate { return Native.IsWindowVisible(picker) && !Native.IsIconic(picker) && Native.IsTopmost(picker); },
+                        "desktop launch brings the live pin controls above the full-screen target");
+                    Check(Before(picker, a.Handle), "pin controls are not obscured by the target");
+                    for (int pass = 0; pass < 3; pass++)
                     {
-                        Until(delegate { return WaitForSingleObject(reopen.process, 0) == 0; }, "second launch returned without leaving another copy", 7500);
-                        uint code;
-                        Check(GetExitCodeProcess(reopen.process, out code) && code == 0, "second launch sent open request");
-                    }
-                    finally {
-                        try {
-                            if (WaitForSingleObject(reopen.process, 0) != 0)
-                                using (var fixture = Process.GetProcessById((int)reopen.pid)) fixture.Kill();
+                        IntPtr oldTaskbarWindow = picker;
+                        // Exercise the system close command, direct shell-style WM_CLOSE and closing while minimized.
+                        if (pass == 2)
+                        {
+                            Check(Native.ShowWindowAsync(picker, 6), "minimize the taskbar window");
+                            Until(delegate { return Native.IsIconic(picker); }, "picker minimized before taskbar close");
                         }
-                        finally { CloseHandle(reopen.process); }
+                        Check(PostMessage(picker, pass == 0 ? 0x112u : 0x10u,
+                            pass == 0 ? new IntPtr(0xF060) : IntPtr.Zero, IntPtr.Zero), "close request posted to taskbar window");
+                        IntPtr parked = IntPtr.Zero;
+                        try { Until(delegate {
+                            parked = FindWindow(null, "窗口持续置顶");
+                            uint retiredPid;
+                            return parked != IntPtr.Zero && parked != oldTaskbarWindow && !Native.IsWindowVisible(parked) &&
+                                Native.GetWindowThreadProcessId(oldTaskbarWindow, out retiredPid) == 0 && !Native.IsTopmost(a.Handle);
+                        }, "close retired the old taskbar HWND and parked WindowPin"); }
+                        catch (TimeoutException)
+                        {
+                            uint oldPid;
+                            Native.GetWindowThreadProcessId(oldTaskbarWindow, out oldPid);
+                            Console.WriteLine("close pass=" + pass + " old=" + oldTaskbarWindow + " oldPid=" + oldPid +
+                                " oldVisible=" + Native.IsWindowVisible(oldTaskbarWindow) + " parked=" + parked +
+                                " parkedVisible=" + Native.IsWindowVisible(parked) + " alive=" + !child.HasExited +
+                                " targetTopmost=" + Native.IsTopmost(a.Handle) + " oldExStyle=" + Native.GetWindowLong(oldTaskbarWindow, Native.ExStyle));
+                            throw;
+                        }
+                        Check((Native.GetWindowLong(parked, Native.ExStyle) & 0x40000) == 0,
+                            "parked HWND does not advertise a taskbar button");
+                        Check(!child.HasExited && a.Bounds == bounds, "parking keeps the app resident and restores target placement");
+                        Check((Native.GetWindowLong(a.Handle, Native.Style) & Native.Frame) == frame, "normal exit restored frame");
+                        Check((Native.GetWindowLong(a.Handle, Native.ExStyle) & Native.Edges) == edges, "normal exit restored edge style");
+                        LaunchAgain(exe, desktop);
+                        Until(delegate {
+                            picker = FindWindow(null, "窗口持续置顶");
+                            if (picker == IntPtr.Zero || picker == parked || !Native.IsWindowVisible(picker) || Native.IsIconic(picker)) return false;
+                            uint samePid;
+                            Native.GetWindowThreadProcessId(picker, out samePid);
+                            return samePid == (uint)pid && (Native.GetWindowLong(picker, Native.ExStyle) & 0x40000) != 0;
+                        }, "shortcut opens a normal, live taskbar HWND in the original process");
                     }
-                    Until(delegate { return Native.IsWindowVisible(picker) && !child.HasExited; }, "second launch reopened the original parked window");
-                    uint samePid;
-                    Native.GetWindowThreadProcessId(picker, out samePid);
-                    Check(samePid == (uint)pid, "taskbar-equivalent launch preserved original process and HWND");
+                    Check(Native.ShowWindowAsync(picker, 6), "minimize reopened window");
+                    Until(delegate { return Native.IsIconic(picker); }, "reopened picker minimized");
+                    LaunchAgain(exe, desktop);
+                    Until(delegate { return Native.IsWindowVisible(picker) && !Native.IsIconic(picker); },
+                        "shortcut restores a minimized picker instead of leaving it in the taskbar");
+                    SelectByNumber(picker, a.Text);
+                    Until(delegate { return Native.IsTopmost(a.Handle) && a.Bounds == screen; }, "controls still work after closing and reopening");
+                    Check(PostMessage(picker, 0x10, IntPtr.Zero, IntPtr.Zero), "restore active target before test cleanup");
+                    Until(delegate { return a.Bounds == bounds && !Native.IsTopmost(a.Handle); }, "target restored before cleanup");
                 }
                 finally {
                     // Only the fixture child created by Launch; never signal an existing user instance.
                     if (!child.HasExited) { PostMessage(picker, 0x10, IntPtr.Zero, IntPtr.Zero); Pump(250); }
                     if (!child.HasExited) { child.Kill(); child.WaitForExit(2000); }
                 }
-                Console.WriteLine("PASS: actual .exe launched on the isolated desktop; numbered menu, cross-process pin, repeated Z-order enforcement, minimize, and reopening the parked instance from a second launch");
+                Console.WriteLine("PASS: real executable, full-screen control recovery, taskbar close and close while minimized, repeated shell relaunch, and working controls");
 
-                using (var local = new PinForm())
+                using (var local = new PinForm(false))
                 {
                     local.Show();
                     Until(delegate { return ((ListBox)Field(local, "list")).Items.Count >= 2; }, "picker populated");
@@ -176,7 +230,7 @@ namespace WindowPin
                     Check(Native.IsTopmost(b.Handle), "double Esc preserved an originally topmost window");
                     Check(b.Bounds == before, "topmost-only return preserved geometry");
                 }
-                using (var local = new PinForm())
+                using (var local = new PinForm(false))
                 {
                     local.Show();
                     Until(delegate { return ((ListBox)Field(local, "list")).Items.Count >= 2; }, "picker populated");
@@ -221,7 +275,7 @@ namespace WindowPin
                 TestAutoRefresh(a);
                 TestTray(a, b);
                 TestTrayPlaceholder(exe);
-                using (var local = new PinForm())
+                using (var local = new PinForm(false))
                 {
                     local.Show();
                     Until(delegate { return ((ListBox)Field(local, "list")).Items.Count >= 2; }, "picker populated");
@@ -261,7 +315,7 @@ namespace WindowPin
         }
         private static void TestAutoRefresh(Form target)
         {
-            using (var local = new PinForm())
+            using (var local = new PinForm(false))
             {
                 string title = target.Text;
                 local.Show();
@@ -294,14 +348,14 @@ namespace WindowPin
 
         private static void TestTray(Form a, Form b)
         {
-            using (var local = new PinForm())
+            using (var local = new PinForm(false))
             using (var other = new Form { Text = "托盘测试 · 最小化窗口" })
             {
                 local.Show();
                 Until(delegate { return Field(local, "pickerIcon") != null; }, "main tray icon is created on startup");
                 var runningIcon = (NotifyIcon)Field(local, "pickerIcon");
                 Check(runningIcon.Visible, "running tray icon is visible");
-                Check(HasPinColor(runningIcon.Icon, false), "idle tray pin is blue");
+                Check(HasPinColor(runningIcon.Icon, false) && runningIcon.Text.Contains("待命"), "idle tray pin is blue with text");
                 Check(HasPinColor(local.Icon, false), "executable/window pin stays blue");
                 TestTrayPlacement();
                 other.Show();
@@ -318,7 +372,8 @@ namespace WindowPin
                 Until(delegate { return !Native.IsWindowVisible(a.Handle) && !Native.IsWindowVisible(b.Handle) &&
                     !Native.IsWindowVisible(other.Handle); }, "tray hid all three normal windows, including minimized window");
                 Check(local.Visible && tray.Any, "picker remains available as recovery path");
-                Until(delegate { return HasPinColor(runningIcon.Icon, true); }, "hidden application turns tray pin red");
+                Until(delegate { return HasPinColor(runningIcon.Icon, true) && runningIcon.Text.Contains("已收起"); },
+                    "hidden application turns tray pin red with text");
                 var group = ((System.Collections.IList)PrivateField(tray, "groups"))[0];
                 var notification = (NotifyIcon)group.GetType().GetField("Icon", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(group);
                 using (var original = a.Icon.ToBitmap())
@@ -394,7 +449,7 @@ namespace WindowPin
                 var parkedPanel = (TrayPanel)PrivateField(group, "Panel");
                 Check(parkedPanel != null && parkedPanel.Visible && !local.Visible && !local.IsDisposed,
                     "app tray click does not reopen the parked picker");
-                parkedPanel.Close();
+                parkedPanel.CloseButton.PerformClick();
                 Check(groups.Count == 1 && !local.Visible && !Native.IsWindowVisible(a.Handle),
                     "closing the management panel alone keeps the app parked and the picker closed");
                 ClickTrayIcon(notification);
@@ -432,7 +487,7 @@ namespace WindowPin
             using (var plugin = new Form { Text = "插件 · 启动窗口", Icon = SystemIcons.Information })
             using (var replacement = new Form { Text = "插件 · 工作窗口" })
             using (var helper = new Overlay { Text = "插件辅助层" })
-            using (var local = new PinForm())
+            using (var local = new PinForm(false))
             {
                 plugin.Show();
                 local.Show();
@@ -450,6 +505,11 @@ namespace WindowPin
                 Check(!local.Visible && !local.IsDisposed, "picker parked independently");
                 ClickTrayIcon(icon);
                 Until(delegate { return Native.IsWindowVisible(plugin.Handle); }, "plugin opens with a single click");
+                plugin.Hide(); // Some apps implement their title-bar X by hiding the same HWND.
+                Check(!Native.IsWindowVisible(plugin.Handle) && !tray.Any, "self-hidden target is not a recorded WindowPin hide");
+                ClickTrayIcon(icon);
+                Until(delegate { return Native.IsWindowVisible(plugin.Handle); }, "left click reopens HWND hidden by the app itself");
+                Check(!local.Visible && icon.Visible && groups.Count == 1, "self-hidden target reopens without opening WindowPin");
                 // A plug-in may tear down the launcher and only create its real HWND later.
                 plugin.Close();
                 helper.Show();
@@ -481,6 +541,235 @@ namespace WindowPin
                 Check(groups.Count == 0 && !icon.Visible && pin.Visible && !local.Visible, "only explicit removal drops the plugin icon");
             }
             Console.WriteLine("PASS: plugin HWND replacement, delayed reopen, helper exclusion, icon reuse and explicit-only removal");
+        }
+
+        const string TrayFixtureExe = "Focus Notes.exe";
+        const string TrayFixtureTitle = "项目笔记 · 工作区";
+
+        private static void TestTrayRestartsOnlyOnClick(string desktop)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "WindowPinTray-" + Guid.NewGuid().ToString("N")));
+            string fixture = Path.Combine(folder.FullName, TrayFixtureExe);
+            string launches = Path.Combine(folder.FullName, "launches.txt");
+            File.Copy(Assembly.GetExecutingAssembly().Location, fixture);
+            var original = Spawn(fixture, desktop);
+            try
+            {
+                WindowEntry target = null;
+                Until(delegate {
+                    target = Native.ListWindows(IntPtr.Zero, original.pid).Find(w => w.Caption == TrayFixtureTitle);
+                    return target != null;
+                }, "original fixture ready");
+                using (var tray = new TrayWindows(delegate { }))
+                {
+                    Check(tray.HideProcess(target, IntPtr.Zero) == 1, "fixture without its own tray parked and protected");
+                    Until(delegate { return tray.HasHiddenWindows; }, "fixture first parked");
+                    var groups = (System.Collections.IList)PrivateField(tray, "groups");
+                    var group = groups[0];
+                    var notification = (NotifyIcon)PrivateField(group, "Icon");
+                    ClickTrayIcon(notification, MouseButtons.Right);
+                    var livePanel = (TrayPanel)PrivateField(group, "Panel");
+                    Check(livePanel.RestoreButton.Enabled && !livePanel.RestoreButton.RestartMode &&
+                        livePanel.RestoreButton.Text == "恢复原窗口", "live app offers restore instead of restart");
+                    ClickTrayIcon(notification);
+                    Until(delegate { return !tray.Any && target.StillExists() && Native.IsWindowVisible(target.Handle); }, "live app restores original window");
+                    Check(File.ReadAllLines(launches).Length == 1, "live restore does not start a replacement");
+                    File.WriteAllText(Path.Combine(folder.FullName, "slow-start"), "");
+                    var current = target;
+                    for (int attempt = 0; attempt < 2; ++attempt)
+                    {
+                        uint oldPid = current.Pid;
+                        using (var process = Process.GetProcessById((int)oldPid)) { process.Kill(); Check(process.WaitForExit(3000), "fixture forcibly exited"); }
+                        ClickTrayIcon(notification, MouseButtons.Right);
+                        var panel = (TrayPanel)PrivateField(group, "Panel");
+                        Check(panel.RestoreButton.Enabled && panel.RestoreButton.RestartMode &&
+                            panel.RestoreButton.Text == "重新启动应用", "dead app offers explicit restart");
+                        if (attempt == 0) TestTrayDesign(panel);
+                        tray.RestoreAll();
+                        Pump(350);
+                        Check(File.ReadAllLines(launches).Length == attempt + 1, "timer, right click and Restore All never start an app");
+                        if (attempt == 0) panel.RestoreButton.PerformClick();
+                        else ClickTrayIcon(notification);
+                        Check(!panel.RestoreButton.Enabled, "restart action stays disabled while waiting for the first window");
+                        for (int click = 0; click < 4; ++click) ClickTrayIcon(notification);
+                        Until(delegate {
+                            current = (WindowEntry)PrivateField(group, "Target");
+                            return current.Pid != oldPid && current.StillExists() && Native.IsWindowVisible(current.Handle);
+                        }, "tracker follows the process started on click", 8000);
+                        Check(groups.Count == 1 && groups[0] == group && notification.Visible, "restart reuses the existing tray icon");
+                        Check(File.ReadAllLines(launches).Length == attempt + 2, "rapid clicks start only one new process");
+                        using (var process = Process.GetProcessById((int)current.Pid))
+                            Check(string.Equals(process.MainModule.FileName, fixture, StringComparison.OrdinalIgnoreCase), "started original executable");
+                        SendTestClose(current, 0x10);
+                        Until(delegate { return tray.HasHiddenWindows && current.StillExists() && !Native.IsWindowVisible(current.Handle); },
+                            "the restarted process is protected against the next standard close");
+                    }
+                    ClickTrayIcon(notification, MouseButtons.Right);
+                    ((TrayPanel)PrivateField(group, "Panel")).RemoveButton.PerformClick();
+                    Until(delegate { return groups.Count == 0 && current.StillExists() && Native.IsWindowVisible(current.Handle); }, "removing tray entry restores without closing app");
+                }
+            }
+            finally
+            {
+                if (WaitForSingleObject(original.process, 0) == 258)
+                    using (var process = Process.GetProcessById((int)original.pid)) { process.Kill(); process.WaitForExit(2000); }
+                CloseHandle(original.process);
+                if (File.Exists(launches)) foreach (string line in File.ReadAllLines(launches))
+                {
+                    int pid;
+                    if (!int.TryParse(line, out pid)) continue;
+                    try
+                    {
+                        using (var process = Process.GetProcessById(pid))
+                            if (!process.HasExited && string.Equals(process.MainModule.FileName, fixture, StringComparison.OrdinalIgnoreCase))
+                            { process.Kill(); process.WaitForExit(2000); }
+                    }
+                    catch (ArgumentException) { } // Fixture already exited.
+                    catch (Win32Exception) { } // No authority to touch a recycled PID.
+                }
+                foreach (var file in folder.GetFiles()) file.Delete();
+                folder.Delete();
+            }
+            Console.WriteLine("PASS: live restore, no automatic launch, click-only restart with deduplication, and protection reapplied to the new process");
+        }
+
+        private static void TestManagedClose(string desktop, string chrome)
+        {
+            var folder = Directory.CreateDirectory(Path.Combine(Path.GetTempPath(), "WindowPinClose-" + Guid.NewGuid().ToString("N")));
+            string fixture = Path.Combine(folder.FullName, TrayFixtureExe);
+            if (string.IsNullOrEmpty(chrome)) File.Copy(Assembly.GetExecutingAssembly().Location, fixture);
+            bool pair = string.IsNullOrEmpty(chrome);
+            var original = pair ? Spawn(fixture, desktop, " --close-pair") : Spawn(chrome, desktop,
+                " --user-data-dir=\"" + folder.FullName + "\" --no-first-run --no-default-browser-check --disable-background-networking about:blank");
+            try
+            {
+                WindowEntry target = null;
+                List<WindowEntry> windows = null;
+                Until(delegate {
+                    windows = Native.ListWindows(IntPtr.Zero, original.pid).FindAll(w => !w.Auxiliary);
+                    target = pair ? windows.Find(w => w.Caption == TrayFixtureTitle) : windows.Find(w => true);
+                    return target != null && windows.Count >= (pair ? 2 : 1);
+                }, "close-to-tray fixture ready", 12000);
+                using (var tray = new TrayWindows(delegate { }))
+                {
+                    Check(tray.HideProcess(target, IntPtr.Zero) != 0, "registered fixture for close-to-tray");
+                    Until(delegate { return tray.HasHiddenWindows; }, "fixture first parked");
+                    var group = ((System.Collections.IList)PrivateField(tray, "groups"))[0];
+                    var guard = (TrayCloseGuard)PrivateField(tray, "closeGuard");
+                    Check(guard.Available && ((System.Collections.IList)PrivateField(group, "Guarded")).Count > 0,
+                        "fixture close commands were registered");
+                    var notification = (NotifyIcon)PrivateField(group, "Icon");
+                    foreach (uint command in new uint[] { 0xA2, 0x112, 0x10 })
+                    {
+                        ClickTrayIcon(notification);
+                        Until(delegate { return !tray.Any && Native.IsWindowVisible(target.Handle); }, "tray restored the same window");
+                        IntPtr captionPoint = IntPtr.Zero;
+                        if (command == 0xA2)
+                        {
+                            if (!string.IsNullOrEmpty(chrome))
+                            {
+                                Native.Rect rect;
+                                Check(Native.GetWindowRect(target.Handle, out rect), "Chrome has caption bounds");
+                                for (int y = 8; y <= 56 && captionPoint == IntPtr.Zero; y += 4)
+                                    for (int x = 12; x <= 68 && captionPoint == IntPtr.Zero; x += 4)
+                                    {
+                                        var point = new IntPtr(((rect.Top + y) << 16) | ((rect.Right - x) & 0xffff));
+                                        if (SendMessage(target.Handle, 0x84, IntPtr.Zero, point) == new IntPtr(20)) captionPoint = point;
+                                    }
+                                Check(captionPoint != IntPtr.Zero, "Chrome reports HTCLOSE at its visible caption button");
+                            }
+                            Check(PostMessage(target.Handle, 0xA1, new IntPtr(20), captionPoint), "posted caption button press");
+                        }
+                        if (command == 0xA2)
+                            Check(PostMessage(target.Handle, command, new IntPtr(20), captionPoint), "posted caption button release");
+                        else SendTestClose(target, command);
+                        Until(delegate { return target.StillExists() && tray.HasHiddenWindows && !Native.IsWindowVisible(target.Handle); },
+                            "close parked the original window instead of destroying it");
+                        foreach (var window in windows) SendTestClose(window, 0x10); // Remaining messages from a taskbar close batch.
+                        Check(windows.TrueForAll(w => w.StillExists() && !Native.IsWindowVisible(w.Handle)),
+                            "close batch can destroy neither the first nor the other already parked windows");
+                        Check(WaitForSingleObject(original.process, 0) == 258, "original process still running");
+                    }
+                    if (pair)
+                    {
+                        ClickTrayIcon(notification);
+                        Until(delegate { return !tray.Any && Native.IsWindowVisible(target.Handle); }, "restore before stalled-controller close");
+                        Thread.Sleep(5600); // No message pumping on WindowPin's UI thread.
+                        SendTestClose(target, 0x10);
+                        Check(target.StillExists() && WaitForSingleObject(original.process, 0) == 258,
+                            "close cannot kill the app while WindowPin's UI is busy");
+                        Until(delegate { return tray.HasHiddenWindows && !Native.IsWindowVisible(target.Handle); },
+                            "the pending close parks the original once WindowPin resumes");
+                        Console.WriteLine("PASS: synchronous close preserves the target while the WindowPin receiver is busy");
+                    }
+                    ClickTrayIcon(notification, MouseButtons.Right);
+                    var panel = (TrayPanel)PrivateField(group, "Panel");
+                    panel.RemoveButton.PerformClick();
+                    Until(delegate { return !tray.Any && Native.IsWindowVisible(target.Handle); }, "explicit removal restores its window");
+                    Check(PostMessage(target.Handle, 0x10, IntPtr.Zero, IntPtr.Zero), "normal close after removal");
+                    Until(delegate { return !target.StillExists(); }, "explicit removal returns control to original close handler");
+                }
+                Console.WriteLine("PASS: close-to-tray keeps the original HWND and PID via caption clicks and synchronous SC_CLOSE / WM_CLOSE batches; removal restores normal close (" +
+                    (string.IsNullOrEmpty(chrome) ? "WinForms" : "Chrome isolated profile") + ")");
+            }
+            finally
+            {
+                if (WaitForSingleObject(original.process, 1000) == 258)
+                {
+                    try { using (var process = Process.GetProcessById((int)original.pid)) { process.Kill(); process.WaitForExit(3000); } }
+                    catch (ArgumentException) { } // Already exited.
+                    catch (System.ComponentModel.Win32Exception) { if (WaitForSingleObject(original.process, 1000) != 0) throw; }
+                }
+                CloseHandle(original.process);
+                if (string.IsNullOrEmpty(chrome))
+                {
+                    foreach (var file in folder.GetFiles()) file.Delete();
+                    folder.Delete();
+                }
+            }
+        }
+
+        private static void SendTestClose(WindowEntry target, uint command)
+        {
+            IntPtr ignored;
+            Check(SendMessageTimeout(target.Handle, command, command == 0x112 ? new IntPtr(0xF060) : IntPtr.Zero,
+                IntPtr.Zero, 3, 1000, out ignored) != IntPtr.Zero, "sent cross-process close command synchronously");
+        }
+
+        [DllImport("user32.dll", EntryPoint = "SendMessageTimeoutW")]
+        private static extern IntPtr SendMessageTimeout(IntPtr target, uint msg, IntPtr w, IntPtr l, uint flags, uint ms, out IntPtr result);
+
+        private static void TestTrayDesign(TrayPanel panel)
+        {
+            var heading = (Label)PrivateField(panel, "appName");
+            foreach (float factor in new[] { 1f, 1.25f, 1.5f, 1.75f, 2f })
+            {
+                panel.LayoutAt(factor);
+                Check(heading.Visible && !string.IsNullOrEmpty(heading.Text) && heading.Height >= heading.Font.Height,
+                    "app identity has enough height at scale " + factor);
+                Check(panel.Region != null && !panel.Region.IsVisible(1, 1) &&
+                    panel.Region.IsVisible(panel.Width - 2, panel.Height / 2), "outer window corners are rounded at scale " + factor);
+                Check(panel.ClientRectangle.Contains(panel.RemoveButton.Bounds) &&
+                    !panel.RestoreButton.Bounds.IntersectsWith(panel.RemoveButton.Bounds), "separated actions at scale " + factor);
+                using (var capture = new Bitmap(panel.Width, panel.Height))
+                {
+                    panel.DrawToBitmap(capture, new Rectangle(Point.Empty, capture.Size));
+                    var button = panel.RestoreButton.Bounds;
+                    Check(capture.GetPixel(button.Left + 2, button.Top + 2) != Ink.Danger &&
+                          capture.GetPixel(button.Left + button.Width / 4, button.Top + button.Height / 2) == Ink.Danger,
+                          "red restart action retains a rounded corner and a solid center at scale " + factor);
+                    if (factor != 1.5f) continue;
+                    // Keep the window silhouette in the review image rather than showing the capture's corner pixels.
+                    using (var screenshot = new Bitmap(capture.Width, capture.Height))
+                    using (var graphics = Graphics.FromImage(screenshot))
+                    {
+                        graphics.SetClip(panel.Region, System.Drawing.Drawing2D.CombineMode.Replace);
+                        graphics.DrawImageUnscaled(capture, 0, 0);
+                        screenshot.Save(Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "tray-review.png"));
+                    }
+                }
+            }
+            Console.WriteLine("PASS: rounded tray window, button artwork, and action layout at 100%, 125%, 150%, 175% and 200%");
         }
 
         private static void TestTrayPlacement()
@@ -530,11 +819,14 @@ namespace WindowPin
             try
             {
                 using (var form = new Form())
-                using (var tray = new TrayWindows(delegate { }))
+                using (var supportedOnly = new TrayWindows(delegate { }))
+                using (var tray = new TrayWindows(delegate { }, false))
                 {
                     form.Show();
                     var entry = Native.ListWindows(form.Handle).Find(w => w.Handle == target.Handle);
                     Check(entry != null && !entry.Auxiliary, "iconless app window appears in list");
+                    Check(supportedOnly.HideProcess(entry, form.Handle) == -1 && Native.IsWindowVisible(entry.Handle) &&
+                        ((System.Collections.IList)PrivateField(supportedOnly, "groups")).Count == 0, "unsupported target stays visible and no tray icon is created");
                     using (var copy = Native.CopyWindowIcon(target.Handle)) Check(copy == null, "no custom icon in native class");
                     Check(tray.HideProcess(entry, form.Handle) > 0, "hide iconless window");
                     var group = ((System.Collections.IList)PrivateField(tray, "groups"))[0];
@@ -606,7 +898,7 @@ namespace WindowPin
         private static void TestMenus(string exe)
         {
             using (var target = new Form { Text = "测试菜单目标" })
-            using (var picker = new PinForm())
+            using (var picker = new PinForm(false))
             {
                 target.Show(); picker.Show();
                 var list = (ListBox)Field(picker, "list");
@@ -920,16 +1212,36 @@ namespace WindowPin
             }
         }
 
-        private static Info Spawn(string path, string desktop)
+        private static Info Spawn(string path, string desktop, string arguments = "")
         {
             string cmd = path;
             var start = new Startup { cb = (uint)Marshal.SizeOf(typeof(Startup)), desktop = @"winsta0\" + desktop };
-            var cmdLine = new StringBuilder("\"" + path + "\"");
+            var cmdLine = new StringBuilder("\"" + path + "\"" + arguments);
             Info proc;
             if (!CreateProcess(cmd, cmdLine, IntPtr.Zero, IntPtr.Zero, false, 0x08000000, IntPtr.Zero, Path.GetDirectoryName(path), ref start, out proc))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
             CloseHandle(proc.thread);
             return proc;
+        }
+
+        private static void LaunchAgain(string path, string desktop)
+        {
+            var reopen = Spawn(path, desktop);
+            try
+            {
+                Until(delegate { return WaitForSingleObject(reopen.process, 0) == 0; }, "second launch returned without leaving another copy", 7500);
+                uint code;
+                Check(GetExitCodeProcess(reopen.process, out code) && code == 0, "second launch sent open request");
+            }
+            finally
+            {
+                try
+                {
+                    if (WaitForSingleObject(reopen.process, 0) != 0)
+                        using (var fixture = Process.GetProcessById((int)reopen.pid)) fixture.Kill();
+                }
+                finally { CloseHandle(reopen.process); }
+            }
         }
 
         private static IntPtr Launch(string path, string desktop, out int childPid)

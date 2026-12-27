@@ -18,7 +18,7 @@ namespace WindowPin
         NotifyIcon pickerIcon;
         Icon runningTrayIcon;
         ContextMenuStrip pickerMenu;
-        bool exitRequested;
+        bool exitRequested, initialized;
         readonly FullSwitch full;
         readonly Label feedback = new Label();
         readonly ToolTip tip = new ToolTip();
@@ -31,6 +31,7 @@ namespace WindowPin
         List<WindowEntry> entries = new List<WindowEntry>();
         PinSession session;
         bool returnRequested, filtering, showAuxiliary;
+        long revealUntil;
         Rectangle pickerBounds;
         IntPtr hook, thumbnail;
         WindowEntry previewItem;
@@ -38,7 +39,7 @@ namespace WindowPin
         WindowEntry Selected { get { return list.SelectedItem as WindowEntry; } }
         Rectangle Preview { get { return Ink.R(RightX+20, 148, CardWidth-40, 161); } }
 
-        internal PinForm()
+        internal PinForm(bool requireTrayGuard = true)
         {
             Text = "窗口持续置顶";
             AutoScaleMode = AutoScaleMode.None;
@@ -61,7 +62,7 @@ namespace WindowPin
             clear = new ActionButton("", "clear", false) { Bounds = Ink.R(477,102,30,28), AccessibleName = "清空搜索", Visible = false, TabStop = false };
             start = new ActionButton("全屏置顶", "enter", true) { Bounds = Ink.R(RightX+20,455,162,48), TabIndex = 5 };
             more = new ActionButton("更多操作", "menu", false) { Bounds = Ink.R(RightX+192,455,114,48), TabIndex = 6 };
-            tray = new TrayWindows(TrayChanged);
+            tray = new TrayWindows(TrayChanged, requireTrayGuard);
             stop = new ActionButton("解除置顶并返回", null, true) { Bounds = Ink.R(26,153,378,44), Visible = false };
             full = new FullSwitch { Bounds = Ink.R(RightX+20,394,286,42), TabIndex = 4 };
             number.TabIndex = 0;
@@ -149,6 +150,8 @@ namespace WindowPin
                 RefreshList();
                 listTimer.Start();
             };
+            initialized = true;
+            if (IsHandleCreated) Native.SetProp(Handle, Program.PickerMarker, new IntPtr(1));
         }
 
         void DrawRow(object sender, DrawItemEventArgs e)
@@ -374,6 +377,7 @@ namespace WindowPin
 
         void TrayChanged()
         {
+            if (!initialized || Disposing || IsDisposed) return;
             UpdateTrayIcon();
             if (exitRequested && !tray.Any && !Disposing && !IsDisposed && IsHandleCreated)
                 BeginInvoke((Action)delegate { if (exitRequested && !IsDisposed) Close(); });
@@ -396,7 +400,8 @@ namespace WindowPin
                 DropPreview();
                 int count = current.Auxiliary ? 0 : tray.HideProcess(current, Handle);
                 TrayChanged();
-                Say(count == 0 ? "无法收起此应用窗口。" : "已请求收起 " + count + " 个窗口；可点击托盘图标恢复。", count == 0);
+                Say(count < 0 ? "无法为此应用启用关闭保活，未收起窗口。" : count == 0 ? "无法收起此应用窗口。" :
+                    "已请求收起 " + count + " 个窗口；可点击托盘图标恢复原窗口。", count <= 0);
             }
             else if (command == -1)
             {
@@ -414,7 +419,7 @@ namespace WindowPin
         protected override void OnHandleCreated(EventArgs e)
         {
             base.OnHandleCreated(e);
-            Native.SetProp(Handle, Program.PickerMarker, new IntPtr(1));
+            if (initialized) Native.SetProp(Handle, Program.PickerMarker, new IntPtr(1));
         }
 
         protected override void OnHandleDestroyed(EventArgs e)
@@ -427,7 +432,7 @@ namespace WindowPin
         {
             if (Program.OpenPickerMessage != 0 && m.Msg == (int)Program.OpenPickerMessage)
             {
-                if (!Disposing && !IsDisposed) OpenPicker();
+                if (initialized && !Disposing && !IsDisposed) OpenPicker();
                 return;
             }
             base.WndProc(ref m);
@@ -435,12 +440,24 @@ namespace WindowPin
 
         internal void OpenPicker()
         {
-            if (IsDisposed) return;
-            if (!Visible) Show();
+            if (Disposing || IsDisposed) return;
+            // Recreate the taskbar-facing handle while still hidden, then publish the live window.
+            if (!ShowInTaskbar) ShowInTaskbar = true;
+            if (session != null)
+            {
+                // Bring the controls above a pinned full-screen target before attempting activation.
+                revealUntil = clock.ElapsedMilliseconds + 500;
+                TopMost = true;
+            }
             WindowState = FormWindowState.Normal;
-            TrayChanged();
+            if (!Visible) Show();
+            else if (Native.IsIconic(Handle)) Native.ShowWindowAsync(Handle, 9); // SW_RESTORE
+            if (!Array.Exists(Screen.AllScreens, s => s.WorkingArea.IntersectsWith(Bounds))) CenterToScreen();
             BringToFront();
             Activate();
+            if (session != null) stop.Focus();
+            else number.Focus();
+            TrayChanged();
         }
 
         void EnsurePickerTrayIcon()
@@ -462,6 +479,9 @@ namespace WindowPin
             if (pickerIcon == null) return;
             var icon = session != null || tray.HasHiddenWindows ? runningTrayIcon : Icon;
             if (pickerIcon.Icon != icon) pickerIcon.Icon = icon;
+            string state = session != null ? "正在置顶" : tray.HasHiddenWindows ? "有应用窗口已收起" : "待命";
+            string tip = "WindowPin — " + state + " · 左键打开，右键管理";
+            if (pickerIcon.Text != tip) pickerIcon.Text = tip;
         }
 
         void ParkPicker()
@@ -469,7 +489,13 @@ namespace WindowPin
             EnsurePickerTrayIcon();
             if (session != null) ReturnToPicker();
             DropPreview();
+            // WinForms can revive an iconic window while recreating its shell handle.
+            // Clear the minimized state on the still-visible window before parking it.
+            WindowState = FormWindowState.Normal;
             Hide();
+            // Close requests keep the process alive for the notification icon, but the shell
+            // must not keep an old taskbar HWND for a window that no longer has a visible button.
+            ShowInTaskbar = false;
         }
 
         internal void ExitWindowPin()
@@ -546,6 +572,7 @@ namespace WindowPin
             if (hook != IntPtr.Zero) { Native.UnhookWindowsHookEx(hook); hook = IntPtr.Zero; }
             escape = null;
             returnRequested = false;
+            revealUntil = 0;
             var old = session;
             session = null;
             if (old != null) old.Dispose();
@@ -604,7 +631,8 @@ namespace WindowPin
             if (session == null || returnRequested) return;
             if (!session.Target.StillExists()) { ReturnToPicker(); return; }
             // Let the user bring the stop button in front of a full-screen target.
-            bool showStop = WindowState != FormWindowState.Minimized && ContainsFocus;
+            bool showStop = Visible && WindowState != FormWindowState.Minimized &&
+                (ContainsFocus || clock.ElapsedMilliseconds < revealUntil);
             if (TopMost != showStop) TopMost = showStop;
             if (!showStop && !session.Apply(false)) ReturnToPicker();
         }

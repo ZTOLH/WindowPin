@@ -1,4 +1,5 @@
 using System;
+using System.Diagnostics;
 using System.Reflection;
 using System.Threading;
 using System.Windows.Forms;
@@ -7,9 +8,9 @@ using System.Windows.Forms;
 [assembly: AssemblyDescription("窗口持续置顶与无边框全屏")]
 [assembly: AssemblyProduct("WindowPin")]
 [assembly: AssemblyCompany("ZTOLH")]
-[assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.12")]
-[assembly: AssemblyInformationalVersion("2.1.0-preview.12")]
+[assembly: AssemblyVersion("2.1.0.0")]
+[assembly: AssemblyFileVersion("2.1.0.21")]
+[assembly: AssemblyInformationalVersion("2.1.0")]
 
 namespace WindowPin
 {
@@ -24,10 +25,28 @@ namespace WindowPin
 #if ISOLATED_TEST
                 System.IO.File.AppendAllText(System.IO.Path.Combine(AppDomain.CurrentDomain.BaseDirectory, "isolated-errors.log"), ex.ToString() + Environment.NewLine);
 #else
-                MessageBox.Show(ex.GetBaseException().Message, "WindowPin", MessageBoxButtons.OK, MessageBoxIcon.Error);
+                string log = SaveError(ex);
+                MessageBox.Show(ex.GetBaseException().Message + (log == null ? "" : "\n\n错误记录已保存到：\n" + log),
+                    "WindowPin", MessageBoxButtons.OK, MessageBoxIcon.Error);
 #endif
                 Environment.ExitCode = 1;
             }
+        }
+
+        static string SaveError(Exception error)
+        {
+            try
+            {
+                string root = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+                if (string.IsNullOrEmpty(root)) return null;
+                string folder = System.IO.Path.Combine(root, "WindowPin");
+                System.IO.Directory.CreateDirectory(folder);
+                string path = System.IO.Path.Combine(folder, "last-error.log");
+                System.IO.File.WriteAllText(path, DateTimeOffset.Now.ToString("o") + "\n" + error + "\n");
+                return path;
+            }
+            catch (System.IO.IOException) { return null; }
+            catch (UnauthorizedAccessException) { return null; }
         }
 
 #if ISOLATED_TEST
@@ -48,12 +67,13 @@ namespace WindowPin
                 if (!first)
                 {
                     // A rapid second click can arrive before the original form has an HWND.
-                    for (int i = 0; i < 20; i++)
+                    var retry = Stopwatch.StartNew();
+                    while (retry.ElapsedMilliseconds < 1500)
                     {
                         if (Native.TryOpenPicker(PickerMarker, OpenPickerMessage)) return;
                         Thread.Sleep(50);
                     }
-                    MessageBox.Show("WindowPin 已在运行。可以通过通知区域打开已有窗口；若正在运行旧版，请先退出旧版。", "窗口持续置顶");
+                    MessageBox.Show("未能唤醒正在运行的 WindowPin。请尝试从通知区域打开或退出它，再双击桌面快捷方式。", "窗口持续置顶");
                     return;
                 }
                 try

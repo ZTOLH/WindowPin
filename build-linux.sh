@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-version='2.1.0-preview.12'
+version='2.1.0'
 case "$version" in *-*) package_version="${version%%-*}~${version#*-}";; *) package_version="$version";; esac
 out=build/linux
 mkdir -p "$out"

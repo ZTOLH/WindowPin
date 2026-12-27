@@ -7,14 +7,14 @@ Name "WindowPin · 窗口置顶"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-VIProductVersion "2.1.0.12"
+VIProductVersion "2.1.0.21"
 VIAddVersionKey "ProductName" "WindowPin"
-VIAddVersionKey "ProductVersion" "2.1.0-preview.12"
-BrandingText "WindowPin  2.1 Preview 8"
+VIAddVersionKey "ProductVersion" "2.1.0"
+BrandingText "WindowPin  2.1.0"
 VIAddVersionKey "FileDescription" "WindowPin 安装程序"
-VIAddVersionKey "FileVersion" "2.1.0-preview.12"
+VIAddVersionKey "FileVersion" "2.1.0"
 VIAddVersionKey "LegalCopyright" "ZTOLH"
-!define VERSION "2.1.0-preview.12"
+!define VERSION "2.1.0"
 !define MUI_ICON "..\assets\windowpin.ico"
 !define MUI_UNICON "..\assets\windowpin.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "..\assets\wizard.bmp"
@@ -78,6 +78,8 @@ Function .onInit
     ReadRegStr $1 HKCU "${KEY}" "InstallLocation"
     ${If} $1 != $INSTDIR
         IfFileExists "$INSTDIR\WindowPin.exe" conflict
+        IfFileExists "$INSTDIR\WindowPin-Close-x64.dll" conflict
+        IfFileExists "$INSTDIR\WindowPin-Close-x86.dll" conflict
         IfFileExists "$INSTDIR\Uninstall.exe" conflict
         IfFileExists "$INSTDIR\WindowPin-LICENSE.txt" conflict
         IfFileExists "${MENU}" conflict
@@ -103,6 +105,8 @@ FunctionEnd
 Section "WindowPin"
     SetOutPath "$INSTDIR"
     File "..\build\windows\WindowPin.exe"
+    File "..\build\windows\WindowPin-Close-x64.dll"
+    File "..\build\windows\WindowPin-Close-x86.dll"
     File /oname=WindowPin-LICENSE.txt "..\LICENSE"
     ClearErrors
     WriteUninstaller "$INSTDIR\Uninstall.exe"
@@ -132,6 +136,16 @@ Section "Uninstall"
         MessageBox MB_ICONSTOP|MB_OK "请先通过托盘菜单或“更多操作”退出 WindowPin，然后重试。" /SD IDOK
         SetErrorLevel 6
         Abort
+    Delete "$INSTDIR\WindowPin-Close-x64.dll"
+    Delete "$INSTDIR\WindowPin-Close-x86.dll"
+    IfFileExists "$INSTDIR\WindowPin-Close-x64.dll" locked
+    IfFileExists "$INSTDIR\WindowPin-Close-x86.dll" locked
+    Goto clean
+    locked:
+        MessageBox MB_ICONSTOP|MB_OK "A managed application still has the close-to-tray component loaded. Close it and retry." /SD IDOK
+        SetErrorLevel 6
+        Abort
+    clean:
     Delete "${MENU}"
     Delete "${DESK}"
     DeleteRegKey HKCU "${ARP}"

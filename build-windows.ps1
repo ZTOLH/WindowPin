@@ -1,9 +1,10 @@
-param([switch]$Test, [string]$MakeNSIS = 'makensis.exe', [switch]$SkipSetup)
+param([switch]$Test, [string]$MakeNSIS = 'makensis.exe', [switch]$SkipSetup, [string]$NativeSdkRoot)
 $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
     $csc = "$env:WINDIR\Microsoft.NET\Framework\v4.0.30319\csc.exe"
     $dest = (New-Item -Type Directory -Force 'build\windows').FullName
+    & "$PSScriptRoot\build-close-to-tray.ps1" -Output $dest -SdkRoot $NativeSdkRoot
     $opts = @('/nologo','/platform:anycpu','/codepage:65001','/optimize+','/warnaserror+',
               '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/win32icon:assets\windowpin.ico',
               '/win32manifest:src\windows\app.manifest',

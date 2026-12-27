@@ -16,6 +16,7 @@ namespace WindowPin
         internal readonly string Caption, App;
         readonly uint tid, pid;
         internal uint Pid { get { return pid; } }
+        internal uint ThreadId { get { return tid; } }
 
         internal WindowEntry(IntPtr handle, int number, string caption, string app, uint tid, uint pid, bool auxiliary = false, bool minimized = false)
         {
@@ -131,6 +132,18 @@ namespace WindowPin
         [DllImport("kernel32.dll")] static extern SafeWaitHandle OpenProcess(uint access, bool inherit, uint pid);
         [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(SafeWaitHandle handle, uint timeout);
 
+        [DllImport("kernel32.dll", CharSet = CharSet.Unicode)]
+        static extern bool QueryFullProcessImageName(SafeWaitHandle process, uint flags, StringBuilder name, ref int length);
+
+        internal static SafeWaitHandle WatchLaunchableProcess(uint pid) { return OpenProcess(0x00101000, false, pid); }
+
+        internal static string ProcessImage(SafeWaitHandle process)
+        {
+            var name = new StringBuilder(32768);
+            int length = name.Capacity;
+            return !process.IsInvalid && QueryFullProcessImageName(process, 0, name, ref length) ? name.ToString() : null;
+        }
+
         // Observe the original process, not just its recyclable PID. No process memory access.
         internal static SafeWaitHandle WatchProcess(uint pid) { return OpenProcess(0x00100000, false, pid); } // SYNCHRONIZE
         internal static bool ProcessRunning(SafeWaitHandle process) { return WaitForSingleObject(process, 0) == 258; } // WAIT_TIMEOUT
@@ -143,6 +156,11 @@ namespace WindowPin
                 if (GetProp(hwnd, marker) == IntPtr.Zero) return true;
                 uint pid;
                 if (GetWindowThreadProcessId(hwnd, out pid) == 0) return true;
+                // A successful PostMessage can still target an unresponsive message queue.
+                // Make a bounded liveness check before telling the new launcher it can exit.
+                IntPtr ignored;
+                if (SendMessageTimeout(hwnd, 0, IntPtr.Zero, IntPtr.Zero, 3, 150, out ignored) == IntPtr.Zero)
+                    return true; // WM_NULL, SMTO_BLOCK | SMTO_ABORTIFHUNG
                 // Grant only the WindowPin instance we found permission to come forward.
                 AllowSetForegroundWindow(pid);
                 sent = PostMessage(hwnd, message, IntPtr.Zero, IntPtr.Zero);

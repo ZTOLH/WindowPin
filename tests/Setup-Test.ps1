@@ -19,7 +19,9 @@ try {
         $registration = Get-ItemProperty -LiteralPath "$key\Uninstall"
         if ($registration.UninstallString -ne ('"' + $remove + '"') -or $registration.InstallLocation -ne $stage) { throw 'Uninstall entry mismatch' }
         if ((Get-ItemProperty -LiteralPath "$key\App").Version -ne $registration.DisplayVersion) { throw 'Wrong version' }
-        if ((Get-FileHash -LiteralPath $installed).Hash -ne (Get-FileHash -LiteralPath (Join-Path $build 'WindowPin.exe')).Hash) { throw 'Payload mismatch' }
+        foreach ($name in 'WindowPin.exe', 'WindowPin-Close-x64.dll', 'WindowPin-Close-x86.dll') {
+            if ((Get-FileHash -LiteralPath (Join-Path $stage $name)).Hash -ne (Get-FileHash -LiteralPath (Join-Path $build $name)).Hash) { throw "Payload mismatch: $name" }
+        }
         if ((Get-FileHash -LiteralPath (Join-Path $stage 'WindowPin-LICENSE.txt')).Hash -ne (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot '..\LICENSE')).Hash) { throw 'License payload mismatch' }
         $shell = New-Object -ComObject WScript.Shell
         foreach ($link in 'menu.lnk', 'desktop.lnk') {
