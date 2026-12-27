@@ -16,6 +16,7 @@ namespace WindowPin
         readonly WindowMenu actions;
         readonly TrayWindows tray;
         NotifyIcon pickerIcon;
+        Icon runningTrayIcon;
         ContextMenuStrip pickerMenu;
         bool exitRequested;
         readonly FullSwitch full;
@@ -23,6 +24,8 @@ namespace WindowPin
         readonly ToolTip tip = new ToolTip();
         readonly System.Windows.Forms.Timer timer = new System.Windows.Forms.Timer();
         readonly Native.KeyProc keyProc;
+        readonly Timer listTimer = new Timer { Interval = 5000 };
+        int lastNumber;
         DoubleEsc escape;
         readonly Stopwatch clock = Stopwatch.StartNew();
         List<WindowEntry> entries = new List<WindowEntry>();
@@ -58,7 +61,7 @@ namespace WindowPin
             clear = new ActionButton("", "clear", false) { Bounds = Ink.R(477,102,30,28), AccessibleName = "清空搜索", Visible = false, TabStop = false };
             start = new ActionButton("全屏置顶", "enter", true) { Bounds = Ink.R(RightX+20,455,162,48), TabIndex = 5 };
             more = new ActionButton("更多操作", "menu", false) { Bounds = Ink.R(RightX+192,455,114,48), TabIndex = 6 };
-            tray = new TrayWindows(TrayChanged, OpenPicker, ExitWindowPin);
+            tray = new TrayWindows(TrayChanged);
             stop = new ActionButton("解除置顶并返回", null, true) { Bounds = Ink.R(26,153,378,44), Visible = false };
             full = new FullSwitch { Bounds = Ink.R(RightX+20,394,286,42), TabIndex = 4 };
             number.TabIndex = 0;
@@ -84,7 +87,7 @@ namespace WindowPin
             feedback.UseMnemonic = false;
             Controls.AddRange(new Control[] { number, list, extras, refresh, full, start, more, clear, stop, feedback });
             tip.SetToolTip(extras, "显示或收起覆盖层、工具窗口等辅助项，不会改变其他应用的可见性。");
-            tip.SetToolTip(refresh, "刷新窗口列表 (F5)");
+            tip.SetToolTip(refresh, "立即刷新窗口列表（F5），也会每 5 秒自动刷新");
             tip.SetToolTip(full, "开启后覆盖任务栏，关闭后只置顶、不改变大小。");
             AcceptButton = start;
 
@@ -139,9 +142,12 @@ namespace WindowPin
             keyProc = OnKey;
             timer.Interval = 200;
             timer.Tick += OnTick;
+            listTimer.Tick += delegate { AutoRefresh(); };
             Shown += delegate {
+                EnsurePickerTrayIcon();
                 Native.SendMessage(number.Handle, 0x1501, new IntPtr(1), "输入编号，或搜索窗口标题、应用名");
                 RefreshList();
+                listTimer.Start();
             };
         }
 
@@ -162,7 +168,7 @@ namespace WindowPin
             int tx = x+Ink.P(48), w = b.Right-tx-Ink.P(40);
             Ink.Write(g, item.Caption, selected ? Ink.Strong : Ink.Body, selected ? Ink.Blue : Ink.Text,
                 new Rectangle(tx,y+Ink.P(7),w,Ink.P(25)));
-            string app = item.App + (item.Auxiliary ? "   ·   隐藏窗口" : "") + (Native.IsIconic(item.Handle) ? "   ·   已最小化" : "");
+            string app = item.App + (item.Auxiliary ? "   ·   隐藏窗口" : "") + (item.Minimized ? "   ·   已最小化" : "");
             Ink.Write(g, app, Ink.Small, Ink.Muted, new Rectangle(tx,y+Ink.P(31),w,Ink.P(22)));
             if (selected) Ink.Glyph(g, "tick", Ink.Blue, new Rectangle(b.Right-Ink.P(34),y+Ink.P(20),Ink.P(20),Ink.P(20)));
         }
@@ -181,7 +187,10 @@ namespace WindowPin
                 DrawShortcut(g,105,101);
                 return;
             }
-            Ink.Write(g, "窗口置顶", Ink.Heading, Ink.Text, Ink.R(84,17,460,34));
+            Ink.Write(g, "窗口置顶", Ink.Heading, Ink.Text, Ink.R(84,17,120,34));
+            var live = Ink.R(210,24,112,23);
+            Ink.Box(g, live, 7, Ink.Tint, Color.Empty);
+            Ink.Write(g, "每 5 秒自动刷新", Ink.Small, Ink.Blue, live, true);
             Ink.Write(g, "输入编号后按回车，或双击列表中的窗口。", Ink.Small, Ink.Muted, Ink.R(85,51,498,23));
             Ink.Box(g, Ink.R(26,94,490,44), 10, Color.White, number.Focused ? Ink.Blue : Ink.Line);
             Ink.Glyph(g,"find", number.Focused ? Ink.Blue : Ink.Muted, Ink.R(40,106,20,20));
@@ -189,7 +198,7 @@ namespace WindowPin
             if (list.Items.Count == 0)
             {
                 Ink.Glyph(g, "find", Ink.Muted, Ink.R(255,292,32,32));
-                Ink.Write(g, entries.Count == 0 ? "打开目标窗口后，点击刷新列表" :
+                Ink.Write(g, entries.Count == 0 ? "打开目标窗口后将自动显示，也可按 F5" :
                     (!showAuxiliary && number.Text.Trim().Length == 0 ? "暂无普通窗口，可点击右上角「显示隐藏窗口」" : "没有匹配的窗口，请换个编号或关键词"), Ink.Body, Ink.Muted, Ink.R(44,338,454,26), true);
             }
             Ink.Box(g, Ink.R(RightX,94,CardWidth,430), 12, Color.White, Ink.Line);
@@ -243,15 +252,49 @@ namespace WindowPin
         void Reload(WindowEntry preferred)
         {
             entries = Native.ListWindows(Handle);
+            lastNumber = entries.Count;
             filtering = true;
             try { number.Clear(); } finally { filtering = false; }
             RenderList(preferred);
             number.Focus();
         }
 
+        void AutoRefresh()
+        {
+            if (session != null || !Visible || WindowState == FormWindowState.Minimized || actions.Visible) return;
+            RefreshSnapshot(false);
+        }
+
+        void RefreshSnapshot(bool force)
+        {
+            var previous = Selected;
+            var known = new Dictionary<IntPtr, WindowEntry>();
+            foreach (var old in entries) known.Add(old.Handle, old);
+            var snapshot = Native.ListWindows(Handle);
+            for (int i = 0; i < snapshot.Count; ++i)
+            {
+                var item = snapshot[i];
+                WindowEntry old;
+                if (known.TryGetValue(item.Handle, out old) && item.SameWindow(old))
+                {
+                    item.Number = old.Number;
+                    if (item.SameRow(old)) snapshot[i] = old;
+                }
+                else item.Number = ++lastNumber;
+            }
+            snapshot.Sort((a, b) => a.Number.CompareTo(b.Number));
+            bool changed = snapshot.Count != entries.Count;
+            for (int i = 0; !changed && i < snapshot.Count; ++i) changed = snapshot[i] != entries[i];
+            if (!changed && !force) return;
+            var firstVisible = list.Items.Count != 0 ? (WindowEntry)list.Items[list.TopIndex] : null;
+            entries = snapshot;
+            RenderList(previous, firstVisible);
+            Invalidate(Ink.R(27,151,488,372));
+        }
+
         void Filter() { if (!filtering) RenderList(null); }
 
-        void RenderList(WindowEntry preferred)
+        void RenderList(WindowEntry preferred, WindowEntry firstVisible = null)
         {
             string q = number.Text.Trim();
             int n;
@@ -263,16 +306,18 @@ namespace WindowPin
             try
             {
                 list.Items.Clear();
-                int select = 0;
+                int select = 0, top = -1;
                 foreach (var window in entries)
                 {
                     if (!showAuxiliary && window.Auxiliary) continue;
                     if (byNumber ? window.Number != n : (window.Caption.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0 &&
                         window.App.IndexOf(q, StringComparison.OrdinalIgnoreCase) < 0)) continue;
-                    if (preferred != null && preferred.Handle == window.Handle) select = list.Items.Count;
+                    if (window.SameWindow(preferred)) select = list.Items.Count;
+                    if (window.SameWindow(firstVisible)) top = list.Items.Count;
                     list.Items.Add(window);
                 }
                 if (list.Items.Count != 0) list.SelectedIndex = select;
+                if (top >= 0) list.TopIndex = top;
                 list.Visible = list.Items.Count != 0;
             }
             finally { list.EndUpdate(); filtering = false; }
@@ -329,12 +374,11 @@ namespace WindowPin
 
         void TrayChanged()
         {
+            UpdateTrayIcon();
             if (exitRequested && !tray.Any && !Disposing && !IsDisposed && IsHandleCreated)
                 BeginInvoke((Action)delegate { if (exitRequested && !IsDisposed) Close(); });
             if (session != null || Disposing || IsDisposed || !IsHandleCreated) return;
-            var previous = Selected;
-            entries = Native.ListWindows(Handle);
-            RenderList(previous);
+            RefreshSnapshot(true);
         }
 
         internal void BackgroundAction(int command)
@@ -399,19 +443,30 @@ namespace WindowPin
             Activate();
         }
 
+        void EnsurePickerTrayIcon()
+        {
+            if (pickerIcon != null) return;
+            using (var resource = typeof(PinForm).Assembly.GetManifestResourceStream("WindowPin.RunningTray.ico"))
+                runningTrayIcon = new Icon(resource, SystemInformation.SmallIconSize);
+            pickerMenu = TrayWindows.CreatePickerMenu(OpenPicker, ExitWindowPin);
+            pickerIcon = new NotifyIcon { Text = "WindowPin — 左键打开，右键退出 WindowPin", ContextMenuStrip = pickerMenu };
+            pickerIcon.MouseClick += delegate(object sender, MouseEventArgs e) {
+                if (e.Button == MouseButtons.Left) OpenPicker();
+            };
+            UpdateTrayIcon();
+            pickerIcon.Visible = true;
+        }
+
+        void UpdateTrayIcon()
+        {
+            if (pickerIcon == null) return;
+            var icon = session != null || tray.HasHiddenWindows ? runningTrayIcon : Icon;
+            if (pickerIcon.Icon != icon) pickerIcon.Icon = icon;
+        }
+
         void ParkPicker()
         {
-            if (pickerIcon == null)
-            {
-                pickerMenu = TrayWindows.CreateMenu(OpenPicker, ExitWindowPin);
-                pickerIcon = new NotifyIcon { Icon = Icon, Text = "WindowPin — 左键打开，右键退出", ContextMenuStrip = pickerMenu };
-                MouseEventHandler open = delegate(object sender, MouseEventArgs e) {
-                    if (e.Button == MouseButtons.Left) OpenPicker();
-                };
-                pickerIcon.MouseClick += open;
-                pickerIcon.MouseDoubleClick += open;
-                pickerIcon.Visible = true;
-            }
+            EnsurePickerTrayIcon();
             if (session != null) ReturnToPicker();
             DropPreview();
             Hide();
@@ -472,6 +527,7 @@ namespace WindowPin
                 Say(ex.Message, true);
                 return;
             }
+            UpdateTrayIcon();
             pickerBounds = Bounds;
             Text = "窗口持续置顶（运行中）";
             AcceptButton = null;
@@ -493,6 +549,7 @@ namespace WindowPin
             var old = session;
             session = null;
             if (old != null) old.Dispose();
+            UpdateTrayIcon();
         }
 
         void ReturnToPicker()
@@ -558,11 +615,13 @@ namespace WindowPin
             {
                 ReleasePin();
                 timer.Dispose();
+                listTimer.Dispose();
                 DropPreview();
                 tip.Dispose();
                 actions.Dispose();
-                if (pickerIcon != null) pickerIcon.Dispose();
+                if (pickerIcon != null) { pickerIcon.Dispose(); pickerIcon = null; }
                 if (pickerMenu != null) pickerMenu.Dispose();
+                if (runningTrayIcon != null) runningTrayIcon.Dispose();
                 tray.Dispose();
             }
             base.Dispose(disposing);

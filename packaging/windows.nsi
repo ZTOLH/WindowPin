@@ -7,14 +7,14 @@ Name "WindowPin · 窗口置顶"
 RequestExecutionLevel user
 SetCompressor /SOLID lzma
 ManifestDPIAware true
-VIProductVersion "2.1.0.6"
+VIProductVersion "2.1.0.12"
 VIAddVersionKey "ProductName" "WindowPin"
-VIAddVersionKey "ProductVersion" "2.1.0-preview.6"
-BrandingText "WindowPin  2.1 Preview 6"
+VIAddVersionKey "ProductVersion" "2.1.0-preview.12"
+BrandingText "WindowPin  2.1 Preview 8"
 VIAddVersionKey "FileDescription" "WindowPin 安装程序"
-VIAddVersionKey "FileVersion" "2.1.0-preview.6"
+VIAddVersionKey "FileVersion" "2.1.0-preview.12"
 VIAddVersionKey "LegalCopyright" "ZTOLH"
-!define VERSION "2.1.0-preview.6"
+!define VERSION "2.1.0-preview.12"
 !define MUI_ICON "..\assets\windowpin.ico"
 !define MUI_UNICON "..\assets\windowpin.ico"
 !define MUI_WELCOMEFINISHPAGE_BITMAP "..\assets\wizard.bmp"
@@ -54,7 +54,12 @@ VIAddVersionKey "LegalCopyright" "ZTOLH"
     ${If} ${RunningX64}
         SetRegView 64
     ${EndIf}
-    System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\WindowPin.Codex.743390AA") p.r0'
+    ; The isolated smoke installer never touches the live copy or its files.
+    !ifdef SMOKE
+        System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\${SMOKE}") p.r0'
+    !else
+        System::Call 'kernel32::OpenMutexW(i 0x100000, i 0, w "Local\WindowPin.Codex.743390AA") p.r0'
+    !endif
     ${If} $0 != 0
         System::Call 'kernel32::CloseHandle(p r0)'
         MessageBox MB_ICONEXCLAMATION|MB_OK "请先右键托盘中的 WindowPin 图标，选择“退出”，再重试。" /SD IDOK
@@ -74,6 +79,7 @@ Function .onInit
     ${If} $1 != $INSTDIR
         IfFileExists "$INSTDIR\WindowPin.exe" conflict
         IfFileExists "$INSTDIR\Uninstall.exe" conflict
+        IfFileExists "$INSTDIR\WindowPin-LICENSE.txt" conflict
         IfFileExists "${MENU}" conflict
         IfFileExists "${DESK}" conflict
     ${EndIf}
@@ -97,6 +103,7 @@ FunctionEnd
 Section "WindowPin"
     SetOutPath "$INSTDIR"
     File "..\build\windows\WindowPin.exe"
+    File /oname=WindowPin-LICENSE.txt "..\LICENSE"
     ClearErrors
     WriteUninstaller "$INSTDIR\Uninstall.exe"
     WriteRegStr HKCU "${KEY}" "InstallLocation" "$INSTDIR"
@@ -135,6 +142,7 @@ Section "Uninstall"
         DeleteRegKey /ifempty HKCU "Software\ZTOLH"
     !endif
     Delete "$INSTDIR\Uninstall.exe"
+    Delete "$INSTDIR\WindowPin-LICENSE.txt"
     RMDir "$INSTDIR"
 SectionEnd
 

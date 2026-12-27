@@ -20,6 +20,7 @@ try {
         if ($registration.UninstallString -ne ('"' + $remove + '"') -or $registration.InstallLocation -ne $stage) { throw 'Uninstall entry mismatch' }
         if ((Get-ItemProperty -LiteralPath "$key\App").Version -ne $registration.DisplayVersion) { throw 'Wrong version' }
         if ((Get-FileHash -LiteralPath $installed).Hash -ne (Get-FileHash -LiteralPath (Join-Path $build 'WindowPin.exe')).Hash) { throw 'Payload mismatch' }
+        if ((Get-FileHash -LiteralPath (Join-Path $stage 'WindowPin-LICENSE.txt')).Hash -ne (Get-FileHash -LiteralPath (Join-Path $PSScriptRoot '..\LICENSE')).Hash) { throw 'License payload mismatch' }
         $shell = New-Object -ComObject WScript.Shell
         foreach ($link in 'menu.lnk', 'desktop.lnk') {
             if ($shell.CreateShortcut((Join-Path $stage $link)).TargetPath -ne $installed) { throw "Bad link: $link" }

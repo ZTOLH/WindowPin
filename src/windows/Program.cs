@@ -8,8 +8,8 @@ using System.Windows.Forms;
 [assembly: AssemblyProduct("WindowPin")]
 [assembly: AssemblyCompany("ZTOLH")]
 [assembly: AssemblyVersion("2.0.0.0")]
-[assembly: AssemblyFileVersion("2.1.0.6")]
-[assembly: AssemblyInformationalVersion("2.1.0-preview.6")]
+[assembly: AssemblyFileVersion("2.1.0.12")]
+[assembly: AssemblyInformationalVersion("2.1.0-preview.12")]
 
 namespace WindowPin
 {

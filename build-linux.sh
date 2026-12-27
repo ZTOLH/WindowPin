@@ -1,7 +1,8 @@
 #!/bin/sh
 set -eu
 cd "$(dirname "$0")"
-version='2.0.0~rc2'
+version='2.1.0-preview.12'
+case "$version" in *-*) package_version="${version%%-*}~${version#*-}";; *) package_version="$version";; esac
 out=build/linux
 mkdir -p "$out"
 glib-compile-resources --sourcedir=assets --sourcedir=src/linux --generate-source \
@@ -10,7 +11,7 @@ flags=$(pkg-config --cflags --libs gtk+-3.0 gdk-x11-3.0 cairo-xlib xcomposite x1
 # pkg-config returns a whitespace-separated list of compiler and linker arguments.
 # shellcheck disable=SC2086
 ${CC:-cc} -std=c11 -Wall -Wextra -Wno-unused-parameter -Werror -O2 -fPIE -pie \
-    -D_FORTIFY_SOURCE=2 -fstack-protector-strong -Wl,-z,relro,-z,now -s \
+    -DWINDOWPIN_VERSION=\"$version\" -D_FORTIFY_SOURCE=2 -fstack-protector-strong -Wl,-z,relro,-z,now -s \
     src/linux/wm.c src/linux/windowpin.c "$out/resources.c" $flags -o "$out/windowpin"
 if [ "${1:-}" = '--portable' ]; then exit 0; fi
 arch=$(dpkg --print-architecture)
@@ -19,9 +20,10 @@ install -d -m 755 "$pkg/DEBIAN" "$pkg/usr/bin" "$pkg/usr/share/applications" "$p
 install -m 755 "$out/windowpin" "$pkg/usr/bin/windowpin"
 install -m 644 packaging/windowpin.desktop "$pkg/usr/share/applications/windowpin.desktop"
 install -m 644 assets/windowpin.png "$pkg/usr/share/icons/hicolor/256x256/apps/windowpin.png"
+install -Dm644 LICENSE "$pkg/usr/share/doc/windowpin/copyright"
 cat > "$pkg/DEBIAN/control" <<CTRL
 Package: windowpin
-Version: $version
+Version: $package_version
 Architecture: $arch
 Maintainer: ZTOLH <ZTOLH@users.noreply.github.com>
 Section: utils
@@ -32,4 +34,4 @@ Description: WindowPin window picker and always-on-top utility for X11
  optional fullscreen, then double-tap Escape to restore and pick again.
 CTRL
 chmod 755 "$pkg"
-dpkg-deb --root-owner-group -Zgzip --build "$pkg" "$out/windowpin_${version}_${arch}.deb"
+dpkg-deb --root-owner-group -Zgzip --build "$pkg" "$out/windowpin_${package_version}_${arch}.deb"

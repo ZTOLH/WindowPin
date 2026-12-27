@@ -6,16 +6,18 @@
 
 ![Windows 版界面，使用演示窗口](assets/preview-windows.png)
 
+许可证：[MIT](LICENSE)。
+
 ## 下载与版本
 
-- Windows 2.1 预览版：[v2.1.0-preview.6（便携版、安装版）](https://github.com/ZTOLH/WindowPin/releases/tag/v2.1.0-preview.6)。新增收起到托盘、恢复窗口和任务栏唤回等功能。
-- Windows / Linux 正式版：[v2.0.0](https://github.com/ZTOLH/WindowPin/releases/tag/v2.0.0)。Linux X11 版未随 2.1 预览版更新。
-
+- **[2.1.0 Preview 12](https://github.com/ZTOLH/WindowPin/releases/tag/v2.1.0-preview.12)**（Windows / Linux X11）：窗口列表每 5 秒自动刷新，保留搜索、编号和选中的窗口；列表没有变化则不重绘。可按 `F5` 立即刷新，置顶中或主窗口收起时暂停自动刷新。
+- **Preview 11**：WindowPin 托盘图标空闲时为蓝色，正在置顶或确实还有第三方应用窗口收在托盘时变红（第三方收起仅 Windows）。WindowPin 自己收进托盘不变色。安装器、程序和主窗口保持蓝色。Windows 的应用托盘图标左键直接恢复窗口，右键在通知区域旁打开独立管理小窗。
+- GitHub 上的早期构建：[v2.1.0-preview.6（仅 Windows）](https://github.com/ZTOLH/WindowPin/releases/tag/v2.1.0-preview.6)、[v2.0.0（Windows / Linux）](https://github.com/ZTOLH/WindowPin/releases/tag/v2.0.0)。
 
 | 系统 | 便携版 | 安装版 |
 | --- | --- | --- |
 | Windows 10 / 11 | `WindowPin.exe`，双击运行 | `WindowPin-Setup.exe`，仅为当前用户安装 |
-| Linux x86-64 / X11 | `windowpin`，原生 ELF 单文件 | `windowpin_2.0.0~rc2_amd64.deb`，适用于兼容的 Debian / Ubuntu 桌面 |
+| Linux x86-64 / X11 | `windowpin`，原生 ELF 单文件 | `windowpin_2.1.0~preview.12_amd64.deb`，适用于兼容的 Debian / Ubuntu 桌面 |
 
 ### Windows
 
@@ -37,7 +39,7 @@ chmod +x ./windowpin
 Debian / Ubuntu 也可在安装包所在目录执行：
 
 ```sh
-sudo apt install ./windowpin_2.0.0~rc2_amd64.deb
+sudo apt install ./windowpin_2.1.0~preview.12_amd64.deb
 windowpin
 ```
 
@@ -55,22 +57,24 @@ windowpin
 
 在选窗界面选中一个窗口，点击右侧的「更多操作」：
 
-- **收起应用到托盘**：收起所选窗口及同一进程的其他普通窗口，不结束应用。工具窗、无响应窗口及其他进程不参与。通知区域优先显示所选窗口的原图标；取不到时，显示带斜线的「隐藏窗口」占位图标。左键点击图标可恢复该组，恢复后图标仍保留，再点可打开目标窗口。图标可能在 `^` 折叠菜单里，悬停提示会显示应用名。
+- **收起应用到托盘**：收起所选窗口及同一进程的其他普通窗口，不结束应用。工具窗、无响应窗口及其他进程不参与。通知区域优先显示所选窗口的原图标；取不到时，显示蓝色的「隐藏窗口」占位图标。左键单击应用图标或蓝色占位图标直接恢复窗口，并保留托盘图标。右键才在点击位置旁打开该应用独立的管理小窗。点「恢复应用窗口」和左键单击图标效果相同；点「退出托盘」会先恢复窗口再移除当前图标，不结束目标应用或 WindowPin。关闭小窗本身不改变托盘状态。图标可能在 `^` 折叠菜单里；如果想让它常显，可以从折叠菜单拖到通知区域。悬停提示会显示应用名。
 - **恢复全部托盘窗口**：如果找不到通知区域图标，从「更多操作」恢复。恢复后会重新列出窗口。
 - **最小化窗口 / 窗口置底**：只操作选中的窗口，不创建托盘图标。置底仅调整当次叠放顺序，不会持续锁在底层。
 
-主窗口的 ×（或 `Alt` + `F4`）只把 WindowPin 收到托盘。左键点击 WindowPin 的图钉图标可重新打开界面，右键任一由 WindowPin 创建的托盘图标并点击「退出」（或通过界面的「更多操作 → 退出」）才会关闭程序。退出会先尝试恢复所收起的窗口，但不会结束目标应用。若尚未恢复，界面会提示等待或重试，不会立即退出。请不要从任务管理器强制结束 WindowPin；异常终止可能让窗口继续隐藏。权限更高或拒绝调整的应用也可能无法操作。
+主窗口的 ×（或 `Alt` + `F4`）只把 WindowPin 收到托盘。左键点击 WindowPin 的托盘图钉可以重新打开主界面。右键托盘图钉并选择「退出 WindowPin」（或通过主界面的「更多操作 → 退出」）才会关闭程序。退出会先尝试恢复所收起的窗口，但不会结束目标应用。若尚未恢复，界面会提示等待或重试，不会立即退出。请不要从任务管理器强制结束 WindowPin；异常终止可能让窗口继续隐藏。权限更高或拒绝调整的应用也可能无法操作。
 
-再次启动 WindowPin（例如点击它固定在任务栏的图标）会唤回原来的窗口，不会打开第二份，也不会移除托盘图标。对于其他应用，任务栏快捷方式由应用自己处理；如果它自行恢复了被收起的原窗口，WindowPin 的托盘图标仍会保留。若该快捷方式没有恢复原窗口，可以单击或双击托盘里的应用图标。
+插件在打开后重建窗口时，原托盘图标也会保留，并可打开同一原进程的新窗口。暂时没有可打开的窗口时，可以用右键查看状态或移除该图标。
 
-以上操作仅用于 Windows 预览版。Linux 版未变更；双按 Esc 仍用于解除置顶并返回，不用于恢复托盘窗口。
+再次启动 WindowPin（例如点击它固定在任务栏的图标）会唤回原来的窗口，不会打开第二份，也不会移除托盘图标。对于其他应用，任务栏快捷方式由应用自己处理；如果它自行恢复了被收起的原窗口，WindowPin 的托盘图标仍会保留。若该快捷方式没有恢复原窗口，可以左键单击托盘里的应用图标，直接恢复。
+
+以上第三方窗口操作仅用于 Windows。Linux 版能把 WindowPin 自己收起到托盘，但不会为第三方应用创建托盘图标。双按 Esc 仍用于解除置顶并返回，不用于恢复托盘窗口。
 
 ## 使用与还原
 
 1. 打开目标窗口后启动 WindowPin。输入 `1`、`01` 等编号，或按标题、应用名过滤。`Ctrl` + `F` 聚焦搜索，`↑` / `↓` 在结果间切换。`F5` 重新枚举窗口和编号。
 2. 根据右侧预览确认目标，选择全屏或仅置顶，按 `Enter` 或双击列表项。工具将最小化，每 200 毫秒检查并维持置顶。移动鼠标只改变行高亮，不切换预览。
 3. 连按两次 `Esc`，或从任务栏切回工具使用「解除置顶并返回」。工具会还原本次更改并弹出列表，保留全屏开关和隐藏窗口开关，清空搜索框，优先选中刚才的目标。目标窗口关闭也会回到列表。
-4. 在列表中双按 `Esc` 不会退出。Windows 版请右键托盘图标选择「退出」，或使用界面中的「更多操作 → 退出」；Linux 版可直接关闭窗口。请勿强制结束进程，否则可能来不及还原。
+4. 在列表中双按 `Esc` 不会退出。点右上角 × 不会退出：Windows 收到通知区域，Linux X11 有 XEmbed 托盘时也会收起，没有托盘时最小化。点击托盘图标或再次启动可唤回；彻底退出请用托盘右键菜单中的「退出」，或使用窗口里的「退出」（Windows 位于「更多操作」）。请勿强制结束进程，否则可能来不及还原。
 
 全屏改变外层窗口，不会移除应用内部工具栏或视频自身的黑边。最小化、受保护的内容或缺少合成能力时，预览可能不可用。固定尺寸、独占全屏、权限更高的窗口或拒绝请求的窗口管理器可能无法调整。Linux 预览在选择时获取，不持续录屏。
 
@@ -87,4 +91,4 @@ windowpin
 
 只需单文件 EXE 时，可执行 `.\build-windows.ps1 -SkipSetup`。`-Test` 在独立桌面使用专用测试进程启动合成窗口，不会关闭正在运行的 WindowPin。安装测试使用独立的临时注册表键和项目内的快捷方式。构建产物位于 `build/windows/`。
 
-**Linux：** 在 Debian 12 安装 `build-essential pkg-config libgtk-3-dev libx11-dev libxcomposite-dev libglib2.0-bin dpkg-dev`。执行 `sh build-linux.sh`，或 `sh build-linux.sh --portable` 只生成单文件。产物位于 `build/linux/`。使用独立 Xvfb + Openbox 桌面进行交互测试时，另需 `xdotool wmctrl x11-utils`；仅在该隔离显示器中运行 `WINDOWPIN_TEST_XVFB=1 sh tests/linux-x11.sh`，不要在日常桌面运行模拟按键测试。
+**Linux：** 在 Debian 12 安装 `build-essential pkg-config libgtk-3-dev libx11-dev libxcomposite-dev libglib2.0-bin dpkg-dev`。执行 `sh build-linux.sh`，或 `sh build-linux.sh --portable` 只生成单文件。产物位于 `build/linux/`。使用独立 Xvfb + Openbox 桌面进行交互测试（含模拟 XEmbed 托盘）时，另需 `xdotool wmctrl x11-utils`；仅在该隔离显示器中运行 `WINDOWPIN_TEST_XVFB=1 sh tests/linux-x11.sh`，不要在日常桌面运行模拟按键测试。

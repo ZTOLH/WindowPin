@@ -2,6 +2,7 @@
 <gresources>
   <gresource prefix="/windowpin">
     <file>windowpin.png</file>
+    <file>windowpin-tray.png</file>
     <file>style.css</file>
   </gresource>
 </gresources>

@@ -1,6 +1,8 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Diagnostics;
+using Microsoft.Win32.SafeHandles;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
@@ -22,37 +24,58 @@ namespace WindowPin
             internal NotifyIcon Icon;
             internal Icon AppIcon;
             internal WindowEntry Target;
-            internal ContextMenuStrip Menu;
+            internal TrayPanel Panel;
+            internal bool RemoveRequested;
+            internal readonly Stopwatch Opening = new Stopwatch();
+            internal readonly SafeWaitHandle Lifetime;
+            internal readonly IntPtr Picker;
+
+            internal Group(WindowEntry selected, IntPtr picker)
+            {
+                Target = selected;
+                Picker = picker;
+                Lifetime = Native.WatchProcess(selected.Pid);
+            }
+
+            internal bool Exited { get { return !Lifetime.IsInvalid && !Native.ProcessRunning(Lifetime); } }
+
+            internal bool Matches(WindowEntry entry)
+            {
+                if (entry.Pid != Target.Pid) return false;
+                // A restricted process may not allow a lifetime handle. Never guess a replacement then.
+                return Lifetime.IsInvalid ? Target.SameWindow(entry) && Target.StillExists() : !Exited;
+            }
+
             public void Dispose()
             {
-                if (Icon != null) Icon.Dispose();
-                if (Menu != null) Menu.Dispose();
+                if (Panel != null) Panel.Close();
+                if (Icon != null) { Icon.Visible = false; Icon.Dispose(); }
                 if (AppIcon != null) AppIcon.Dispose();
+                Lifetime.Dispose();
             }
             internal readonly List<Saved> Windows = new List<Saved>();
         }
         readonly List<Group> groups = new List<Group>();
         readonly Timer timer = new Timer { Interval = 200 };
         readonly Icon placeholder;
-        readonly Action changed, openPicker, exit;
+        readonly Action changed;
+        internal bool HasHiddenWindows { get; private set; }
 
-        internal TrayWindows(Action changed, Action openPicker, Action exit)
+        internal TrayWindows(Action changed)
         {
             using (Stream resource = typeof(TrayWindows).Assembly.GetManifestResourceStream("WindowPin.WindowHidden.ico"))
                 placeholder = new Icon(resource, SystemInformation.SmallIconSize);
             this.changed = changed;
-            this.openPicker = openPicker;
-            this.exit = exit;
             timer.Tick += delegate { Prune(); };
         }
         internal bool Any { get { return groups.Exists(g => g.Windows.Count != 0); } }
 
-        internal static ContextMenuStrip CreateMenu(Action openPicker, Action exit)
+        internal static ContextMenuStrip CreatePickerMenu(Action openPicker, Action exit)
         {
             var menu = new WindowMenu(192);
             menu.Row("打开 WindowPin", "screen", delegate { openPicker(); });
             menu.Divider();
-            menu.Row("退出", "exit", delegate { exit(); }, true);
+            menu.Row("退出 WindowPin", "exit", delegate { exit(); }, true);
             return menu;
         }
 
@@ -60,36 +83,35 @@ namespace WindowPin
         {
             var pending = new List<Saved>();
             // Refresh before operating: the original picker snapshot could have gone stale.
-            foreach (var entry in Native.ListWindows(picker))
+            foreach (var entry in Native.ListWindows(picker, selected.Pid))
             {
-                if (entry.Pid != selected.Pid || entry.Auxiliary || !entry.StillExists() ||
+                if (entry.Auxiliary || !entry.StillExists() ||
                     !Native.IsWindowVisible(entry.Handle) || Native.IsHungAppWindow(entry.Handle) ||
                     groups.Exists(g => g.Windows.Exists(w => w.Entry.Handle == entry.Handle && w.Entry.StillExists()))) continue;
                 var saved = new Saved { Entry = entry };
                 saved.Placement.Length = Marshal.SizeOf(typeof(Native.Placement));
                 if (Native.GetWindowPlacement(entry.Handle, ref saved.Placement)) pending.Add(saved);
             }
-            if (!pending.Exists(w => w.Entry.Handle == selected.Handle)) return 0;
-            var group = groups.Find(g => g.Target.Handle == selected.Handle && g.Target.StillExists());
+            if (!pending.Exists(w => w.Entry.SameWindow(selected))) return 0;
+            var group = groups.Find(g => g.Matches(selected));
             bool newGroup = group == null;
             if (newGroup)
             {
-                group = new Group { Target = selected };
+                group = new Group(selected, picker);
                 string caption = selected.App;
                 if (caption.Length > 44) caption = caption.Substring(0, 44);
                 group.AppIcon = selected.StillExists() ? Native.CopyWindowIcon(selected.Handle) : null;
-                group.Menu = CreateMenu(openPicker, exit);
                 group.Icon = new NotifyIcon {
-                    Icon = group.AppIcon ?? placeholder, Text = caption + " — 点击打开窗口", ContextMenuStrip = group.Menu
+                    Icon = group.AppIcon ?? placeholder, Text = caption + " — 左键打开，右键管理"
                 };
-                MouseEventHandler open = delegate(object sender, MouseEventArgs e) {
+                group.Icon.MouseClick += delegate(object sender, MouseEventArgs e) {
                     if (e.Button == MouseButtons.Left) OpenGroup(group);
+                    else if (e.Button == MouseButtons.Right) OpenPanel(group, Cursor.Position);
                 };
-                group.Icon.MouseClick += open;
-                group.Icon.MouseDoubleClick += open;
                 group.Icon.Visible = true;
                 groups.Add(group);
             }
+            if (group.RemoveRequested) return 0;
             int count = 0;
             foreach (var saved in pending)
             {
@@ -99,33 +121,89 @@ namespace WindowPin
                 group.Windows.Add(saved);
                 ++count;
             }
-            if (newGroup && count == 0)
+            if (count != 0)
+            {
+                group.Opening.Reset();
+                group.Target = selected;
+            }
+            else if (newGroup)
             {
                 groups.Remove(group);
                 group.Dispose();
             }
             Prune();
-            if (groups.Count != 0) timer.Start();
             return count;
+        }
+
+        void OpenPanel(Group group, Point anchor)
+        {
+            if (!groups.Contains(group)) return;
+            if (group.Panel == null)
+            {
+                var panel = new TrayPanel(group.Target.App, group.Target.Caption, group.AppIcon ?? placeholder,
+                    delegate { OpenGroup(group); }, delegate { RemoveGroup(group); });
+                panel.FormClosed += delegate { if (group.Panel == panel) group.Panel = null; };
+                group.Panel = panel;
+            }
+            group.Opening.Reset();
+            Prune();
+            if (group.Panel != null) group.Panel.ShowNear(anchor);
+        }
+
+        // A launcher or plug-in can destroy its HWND before the real window appears.
+        // Resolve on demand; never copy old placement onto a replacement or launch a process.
+        static WindowEntry ResolveTarget(Group group)
+        {
+            var target = group.Target;
+            if (group.Exited) return null;
+            if (target.StillExists() && Native.IsWindowVisible(target.Handle)) return target;
+            if (group.Windows.Count != 0 || group.Lifetime.IsInvalid) return null;
+            var candidates = Native.ListWindows(group.Picker, target.Pid);
+            var next = candidates.Find(w => !w.Auxiliary && w.Caption == target.Caption) ??
+                       candidates.Find(w => !w.Auxiliary);
+            if (next == null || !next.StillExists() || group.Exited) return null;
+            group.Target = next;
+            return next;
+        }
+
+        void RemoveGroup(Group group)
+        {
+            if (!groups.Contains(group)) return;
+            // Keep the icon until all tracked windows have been restored.
+            group.RemoveRequested = true;
+            group.Opening.Reset();
+            Restore(group);
+            Prune();
         }
 
         void OpenGroup(Group group)
         {
-            if (group.Windows.Count != 0)
-            {
-                Restore(group);
-                Prune();
-                changed();
-            }
-            else if (group.Target.StillExists() && Native.IsWindowVisible(group.Target.Handle))
-            {
-                if (Native.IsIconic(group.Target.Handle)) Native.ShowWindowAsync(group.Target.Handle, 9); // SW_RESTORE
-                Native.SetForegroundWindow(group.Target.Handle);
-            }
+            if (!groups.Contains(group) || group.RemoveRequested) return;
+            if (group.Panel != null) group.Panel.Close();
+            group.Opening.Restart();
+            Restore(group);
+            Prune();
+        }
+
+        static void UpdateShortcut(Group group)
+        {
+            if (!group.Opening.IsRunning && group.Panel == null) return;
+            var target = ResolveTarget(group);
+            if (group.Panel != null)
+                group.Panel.UpdateState(group.Windows.Count, group.RemoveRequested, group.Target, target != null, group.Exited);
+            if (!group.Opening.IsRunning) return;
+            // Allow a click during a short gap, but never steal focus on a much later launch.
+            if (group.Opening.ElapsedMilliseconds >= 2000 || group.Exited) { group.Opening.Reset(); return; }
+            if (target == null || group.Windows.Exists(w => w.Entry.SameWindow(target))) return;
+            group.Opening.Reset();
+            if (Native.IsHungAppWindow(target.Handle)) return;
+            if (Native.IsIconic(target.Handle)) Native.ShowWindowAsync(target.Handle, 9); // SW_RESTORE
+            Native.SetForegroundWindow(target.Handle);
         }
 
         void Restore(Group group)
         {
+            if (group.Exited) return;
             foreach (var saved in group.Windows)
             {
                 saved.RestoreRequested = true;
@@ -152,12 +230,13 @@ namespace WindowPin
 
         void Prune()
         {
-            bool refresh = false;
+            bool refresh = false, hidden = false;
             for (int i = groups.Count-1; i >= 0; --i)
             {
                 var group = groups[i];
+                bool exited = group.Exited;
                 int removed = group.Windows.RemoveAll(saved => {
-                    if (!saved.Entry.StillExists()) return true;
+                    if (exited || !saved.Entry.StillExists()) return true;
                     bool visible = Native.IsWindowVisible(saved.Entry.Handle);
                     if (!visible && !saved.VisibleAfterHide)
                     {
@@ -167,19 +246,26 @@ namespace WindowPin
                     if (!visible && saved.RestoreRequested && !saved.RestorePosted) PostRestore(saved);
                     // Do not discard a queued hide before it is observed. The restore may
                     // have been queued immediately, so check for the saved display state.
-                    if (!visible) return false;
+                    if (!visible) { hidden = true; return false; }
                     if (saved.RestorePosted && saved.VisibleAfterHide)
                         return MatchesDisplayState(saved);
                     return !saved.RestorePosted && saved.VisibleAfterHide;
                 });
                 refresh |= removed > 0;
-                // Leave the shortcut in Explorer after a restore; only a closed target becomes stale.
-                if (group.Windows.Count != 0 || group.Target.StillExists()) continue;
-                group.Dispose();
+                // The notification is a user-owned shortcut, not the lifetime of a particular HWND.
+                if (!group.RemoveRequested || group.Windows.Count != 0)
+                {
+                    UpdateShortcut(group);
+                    continue;
+                }
                 groups.RemoveAt(i);
+                group.Dispose();
             }
-            if (groups.Count == 0) timer.Stop();
-            if (refresh) changed();
+            // Retained shortcuts alone do not need a background polling loop.
+            timer.Enabled = groups.Exists(g => g.Windows.Count != 0 || g.Opening.IsRunning || g.Panel != null);
+            bool activityChanged = HasHiddenWindows != hidden;
+            HasHiddenWindows = hidden;
+            if (refresh || activityChanged) changed();
         }
 
         static bool MatchesDisplayState(Saved saved)

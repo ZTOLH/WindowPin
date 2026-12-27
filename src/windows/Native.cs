@@ -4,6 +4,7 @@ using System.Diagnostics;
 using System.Drawing;
 using System.Runtime.InteropServices;
 using System.Text;
+using Microsoft.Win32.SafeHandles;
 
 namespace WindowPin
 {
@@ -11,22 +12,32 @@ namespace WindowPin
     {
         internal readonly IntPtr Handle;
         internal int Number { get; set; }
-        internal readonly bool Auxiliary;
+        internal readonly bool Auxiliary, Minimized;
         internal readonly string Caption, App;
         readonly uint tid, pid;
         internal uint Pid { get { return pid; } }
 
-        internal WindowEntry(IntPtr handle, int number, string caption, string app, uint tid, uint pid, bool auxiliary = false)
+        internal WindowEntry(IntPtr handle, int number, string caption, string app, uint tid, uint pid, bool auxiliary = false, bool minimized = false)
         {
             Handle = handle;
             Number = number;
             Auxiliary = auxiliary;
+            Minimized = minimized;
             Caption = caption;
             App = app;
             this.tid = tid;
             this.pid = pid;
         }
 
+        internal bool SameWindow(WindowEntry other)
+        {
+            return other != null && Handle == other.Handle && pid == other.pid && tid == other.tid;
+        }
+        internal bool SameRow(WindowEntry other)
+        {
+            return SameWindow(other) && Caption == other.Caption && App == other.App &&
+                Auxiliary == other.Auxiliary && Minimized == other.Minimized;
+        }
         public override string ToString() { return Number + ".  " + Caption; }
         internal bool StillExists()
         {
@@ -117,6 +128,13 @@ namespace WindowPin
         [DllImport("user32.dll", CharSet = CharSet.Unicode)] static extern bool PostMessage(IntPtr hwnd, uint message, IntPtr w, IntPtr l);
         [DllImport("user32.dll")] static extern bool AllowSetForegroundWindow(uint pid);
 
+        [DllImport("kernel32.dll")] static extern SafeWaitHandle OpenProcess(uint access, bool inherit, uint pid);
+        [DllImport("kernel32.dll")] static extern uint WaitForSingleObject(SafeWaitHandle handle, uint timeout);
+
+        // Observe the original process, not just its recyclable PID. No process memory access.
+        internal static SafeWaitHandle WatchProcess(uint pid) { return OpenProcess(0x00100000, false, pid); } // SYNCHRONIZE
+        internal static bool ProcessRunning(SafeWaitHandle process) { return WaitForSingleObject(process, 0) == 258; } // WAIT_TIMEOUT
+
         internal static bool TryOpenPicker(string marker, uint message)
         {
             if (message == 0) return false;
@@ -198,7 +216,7 @@ namespace WindowPin
                 MonitorFromRect(ref rect, 0) == IntPtr.Zero);
         }
 
-        internal static List<WindowEntry> ListWindows(IntPtr picker)
+        internal static List<WindowEntry> ListWindows(IntPtr picker, uint onlyPid = 0)
         {
             var entries = new List<WindowEntry>();
             var helpers = new List<WindowEntry>();
@@ -207,14 +225,14 @@ namespace WindowPin
             IntPtr shell = GetShellWindow();
             EnumWindows(delegate(IntPtr hwnd, IntPtr unused) {
                 if (hwnd == shell || hwnd == picker || !IsWindowVisible(hwnd)) return true;
+                uint pid;
+                uint tid = GetWindowThreadProcessId(hwnd, out pid);
+                if (tid == 0 || (onlyPid != 0 && pid != onlyPid)) return true;
                 if (GetWindowText(hwnd, title, title.Capacity) == 0) return true;
                 int cloaked;
                 if (DwmGetWindowAttribute(hwnd, 14, out cloaked, sizeof(int)) == 0 && cloaked != 0) return true;
                 string caption = title.ToString().Replace('\r', ' ').Replace('\n', ' ').Replace('\t', ' ').Trim();
                 if (caption.Length == 0) return true;
-                uint pid;
-                uint tid = GetWindowThreadProcessId(hwnd, out pid);
-                if (tid == 0) return true;
                 string app;
                 if (!apps.TryGetValue(pid, out app))
                 {
@@ -223,7 +241,7 @@ namespace WindowPin
                     apps[pid] = app;
                 }
                 bool auxiliary = IsAuxiliary(hwnd);
-                (auxiliary ? helpers : entries).Add(new WindowEntry(hwnd, 0, caption, app, tid, pid, auxiliary));
+                (auxiliary ? helpers : entries).Add(new WindowEntry(hwnd, 0, caption, app, tid, pid, auxiliary, IsIconic(hwnd)));
                 return true;
             }, IntPtr.Zero);
             // Keep regular window numbers stable when toggling the extra rows.

@@ -75,6 +75,7 @@ namespace WindowPin
             Application.EnableVisualStyles();
             TestSwitch(exe);
             TestMenus(exe);
+            TestTrayPlugin();
             using (var a = new Form { Text = "测试目标 A", StartPosition = FormStartPosition.Manual, Bounds = new Rectangle(100, 100, 360, 250) })
             using (var b = new Form { Text = "测试目标 B", TopMost = true })
             {
@@ -186,7 +187,10 @@ namespace WindowPin
                     local.AcceptButton.PerformClick();
                     Pump(100);
                     Check(a.Bounds == screen && Native.IsTopmost(a.Handle), "Enter started full screen");
+                    var pinIcon = (NotifyIcon)Field(local, "pickerIcon");
+                    Check(HasPinColor(pinIcon.Icon, true), "active pin session turns tray pin red");
                     DoubleTap(local);
+                    Check(HasPinColor(pinIcon.Icon, false), "ending pin session turns tray pin blue");
                     Check(!Native.IsTopmost(a.Handle) && a.Bounds == bounds && (Native.GetWindowLong(a.Handle, Native.Style) & Native.Frame) == frame,
                           "full-screen double Esc restored geometry, topmost and frame");
                     Check(local.Bounds == savedPicker && search.Text == "" && local.AcceptButton != null, "full picker restored for reuse");
@@ -214,8 +218,9 @@ namespace WindowPin
                     }
                     Console.WriteLine("PASS: four pins on one picker, Esc + button return, restored window, selection, focusable input, preview, dimensions, preferences");
                 }
+                TestAutoRefresh(a);
                 TestTray(a, b);
-                TestTrayPlaceholder();
+                TestTrayPlaceholder(exe);
                 using (var local = new PinForm())
                 {
                     local.Show();
@@ -254,12 +259,51 @@ namespace WindowPin
                 }
             }
         }
+        private static void TestAutoRefresh(Form target)
+        {
+            using (var local = new PinForm())
+            {
+                string title = target.Text;
+                local.Show();
+                Until(delegate { return ((ListBox)Field(local, "list")).Items.Count > 0; }, "refresh fixture listed");
+                var rows = (ListBox)Field(local, "list");
+                var search = (TextBox)Field(local, "number");
+                search.Text = title;
+                search.Focus();
+                search.SelectionStart = 1;
+                var original = (WindowEntry)rows.SelectedItem;
+                Check(original != null && original.Handle == target.Handle, "refresh fixture selected");
+                var before = Field(local, "entries");
+                Invoke(local, "AutoRefresh");
+                Check(object.ReferenceEquals(before, Field(local, "entries")), "unchanged scan does not rebuild the UI");
+                try
+                {
+                    target.Text = title + " · auto refresh";
+                    Until(delegate {
+                        var selected = (WindowEntry)rows.SelectedItem;
+                        return selected != null && selected.Caption == target.Text;
+                    }, "5-second timer updates a renamed window without F5", 6800);
+                    var updated = (WindowEntry)rows.SelectedItem;
+                    Check(updated.Handle == original.Handle && updated.Number == original.Number && search.Text == title &&
+                        search.Focused && search.SelectionStart == 1, "refresh preserves selection, number, search, focus and caret");
+                }
+                finally { target.Text = title; }
+            }
+            Console.WriteLine("PASS: automatic five-second refresh preserves search, selection, numbering and focus, and skips unchanged rows");
+        }
+
         private static void TestTray(Form a, Form b)
         {
             using (var local = new PinForm())
             using (var other = new Form { Text = "托盘测试 · 最小化窗口" })
             {
                 local.Show();
+                Until(delegate { return Field(local, "pickerIcon") != null; }, "main tray icon is created on startup");
+                var runningIcon = (NotifyIcon)Field(local, "pickerIcon");
+                Check(runningIcon.Visible, "running tray icon is visible");
+                Check(HasPinColor(runningIcon.Icon, false), "idle tray pin is blue");
+                Check(HasPinColor(local.Icon, false), "executable/window pin stays blue");
+                TestTrayPlacement();
                 other.Show();
                 a.Icon = SystemIcons.Warning;
                 b.Icon = SystemIcons.Information;
@@ -274,6 +318,7 @@ namespace WindowPin
                 Until(delegate { return !Native.IsWindowVisible(a.Handle) && !Native.IsWindowVisible(b.Handle) &&
                     !Native.IsWindowVisible(other.Handle); }, "tray hid all three normal windows, including minimized window");
                 Check(local.Visible && tray.Any, "picker remains available as recovery path");
+                Until(delegate { return HasPinColor(runningIcon.Icon, true); }, "hidden application turns tray pin red");
                 var group = ((System.Collections.IList)PrivateField(tray, "groups"))[0];
                 var notification = (NotifyIcon)group.GetType().GetField("Icon", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(group);
                 using (var original = a.Icon.ToBitmap())
@@ -286,10 +331,12 @@ namespace WindowPin
                         "tray does not use the other window's icon");
                 }
                 ClickTrayIcon(notification);
+                Check(PrivateField(group, "Panel") == null, "one left click does not open a management panel");
                 Until(delegate { return Native.IsWindowVisible(a.Handle) && Native.IsWindowVisible(b.Handle) &&
                     Native.IsWindowVisible(other.Handle) && !tray.Any; }, "tray restored all windows");
                 Check(notification.Visible && ((System.Collections.IList)PrivateField(tray, "groups")).Count == 1,
-                    "single left click restores but does not remove tray icon");
+                    "one left click restores the app without removing its tray icon");
+                Check(HasPinColor(runningIcon.Icon, false), "restored application leaves an idle blue pin even with shortcut retained");
                 Check(a.Bounds == bounds && Native.IsZoomed(b.Handle) && Native.IsIconic(other.Handle), "tray restored geometry and display states");
                 Invoke(local, "RefreshList");
                 search.Text = a.Text;
@@ -312,46 +359,178 @@ namespace WindowPin
                 search.Text = a.Text;
                 local.BackgroundAction(0);
                 Until(delegate { return !Native.IsWindowVisible(a.Handle); }, "third hide");
-                ClickTrayIcon(notification, true);
-                Until(delegate { return Native.IsWindowVisible(a.Handle) && !tray.Any; }, "double-click brings back application without clearing its tray icon");
-                Check(notification.Visible && groups.Count == 1, "double-click keeps tile");
+                ClickTrayIcon(notification, MouseButtons.Right);
+                var secondPanel = (TrayPanel)PrivateField(group, "Panel");
+                Check(secondPanel != null && secondPanel.Visible && !Native.IsWindowVisible(a.Handle),
+                    "one right click opens the panel without restoring the target");
+                Check(Screen.FromPoint(Cursor.Position).WorkingArea.Contains(secondPanel.Bounds),
+                    "management panel stays within the tray monitor's work area");
+                ClickTrayIcon(notification, MouseButtons.Right);
+                Check(secondPanel == PrivateField(group, "Panel"), "repeated right clicks reuse the same app panel");
+                secondPanel.RestoreButton.PerformClick();
+                Until(delegate { return Native.IsWindowVisible(a.Handle) && !tray.Any; }, "panel restores application without clearing its tray icon");
+                Check(notification.Visible && groups.Count == 1, "restoring keeps tile");
                 Invoke(local, "RefreshList");
                 search.Text = a.Text;
                 local.BackgroundAction(0);
                 Until(delegate { return !Native.IsWindowVisible(a.Handle); }, "hide again before explicit exit");
-                local.Close();
-                Check(!local.IsDisposed && !local.Visible && tray.Any, "X hides the picker but does not exit or restore its hidden targets");
-                var main = (NotifyIcon)Field(local, "pickerIcon");
-                ClickTrayIcon(main);
-                Check(local.Visible && main.Visible, "single click opens picker and leaves its icon in the tray");
-                local.Close();
-                var exit = notification.ContextMenuStrip.Items[2];
-                Check(exit.Text == "退出", "application tray icon has an explicit exit command");
-                exit.PerformClick();
+                for (int click = 0; click < 2; click++)
+                {
+                    // Route the same system command as the title-bar X, not a direct Form.Close().
+                    Check(PostMessage(local.Handle, 0x112, new IntPtr(0xF060), IntPtr.Zero), "title-bar close posted");
+                    Until(delegate { return !local.Visible; }, "X hid the picker");
+                    Check(!local.IsDisposed && tray.Any && !Native.IsWindowVisible(a.Handle),
+                        "X does not exit or restore hidden targets");
+                    var main = (NotifyIcon)Field(local, "pickerIcon");
+                    Check(main != null && main.Visible && notification.Visible && groups.Count == 1,
+                        "X leaves both WindowPin and the hidden app in the tray");
+                    if (click == 0)
+                    {
+                        ClickTrayIcon(main);
+                        Check(local.Visible && main.Visible, "single click reopens picker without removing its tray icon");
+                    }
+                }
+                ClickTrayIcon(notification, MouseButtons.Right);
+                var parkedPanel = (TrayPanel)PrivateField(group, "Panel");
+                Check(parkedPanel != null && parkedPanel.Visible && !local.Visible && !local.IsDisposed,
+                    "app tray click does not reopen the parked picker");
+                parkedPanel.Close();
+                Check(groups.Count == 1 && !local.Visible && !Native.IsWindowVisible(a.Handle),
+                    "closing the management panel alone keeps the app parked and the picker closed");
+                ClickTrayIcon(notification);
+                Until(delegate { return Native.IsWindowVisible(a.Handle) && !tray.Any; }, "left click restores target while picker is parked");
+                Check(!local.Visible && notification.Visible && PrivateField(group, "Panel") == null,
+                    "left click keeps the icon and does not open the parked picker or management panel");
+                Check(HasPinColor(runningIcon.Icon, false), "parked picker and retained shortcut alone stay blue");
+                var target = (WindowEntry)PrivateField(group, "Target");
+                Check(tray.HideProcess(target, local.Handle) > 0, "park target again before removing its tray item");
+                Until(delegate { return !Native.IsWindowVisible(a.Handle); }, "target parked before removal");
+                ClickTrayIcon(notification, MouseButtons.Right);
+                var removePanel = (TrayPanel)PrivateField(group, "Panel");
+                Check(removePanel != null && notification.ContextMenuStrip == null, "right-click opens panel directly, without legacy menu");
+                removePanel.RemoveButton.PerformClick();
+                Until(delegate { return groups.Count == 0 && Native.IsWindowVisible(a.Handle) && Native.IsWindowVisible(b.Handle); },
+                    "removing an app from tray restores windows and removes just that icon");
+                var mainTray = (NotifyIcon)Field(local, "pickerIcon");
+                Check(!local.IsDisposed && !local.Visible && mainTray.Visible, "app tray removal leaves the pin and WindowPin running");
+                Check(HasPinColor(mainTray.Icon, false), "WindowPin parked on its own stays blue");
+                ClickTrayIcon(mainTray);
+                Check(local.Visible && HasPinColor(mainTray.Icon, false), "reopening an idle picker keeps the icon blue");
+                Invoke(local, "RefreshList");
+                search.Text = a.Text;
+                local.BackgroundAction(0);
+                Until(delegate { return !Native.IsWindowVisible(a.Handle); }, "hide before explicit WindowPin exit");
+                mainTray.ContextMenuStrip.Items[2].PerformClick();
                 Until(delegate { return local.IsDisposed && Native.IsWindowVisible(a.Handle) && Native.IsWindowVisible(b.Handle); },
-                    "explicit tray exit restores hidden targets and disposes picker");
-                Check(groups.Count == 0, "explicit exit cleared retained tray shortcuts");
+                    "explicit red pin exit restores hidden targets and disposes picker");
             }
-            Console.WriteLine("PASS: tray survives single click, double-click and app self-reopen; X parks picker; explicit Exit restores and closes");
+            Console.WriteLine("PASS: independent app tray panel, restore/retain icon, remove without opening or exiting picker, red pin opens and explicitly exits WindowPin");
         }
 
-        private static void ClickTrayIcon(NotifyIcon icon, bool twice = false)
+        private static void TestTrayPlugin()
         {
-            var handler = typeof(NotifyIcon).GetMethod(twice ? "OnMouseDoubleClick" : "OnMouseClick", BindingFlags.Instance | BindingFlags.NonPublic);
-            handler.Invoke(icon, new object[] { new MouseEventArgs(MouseButtons.Left, twice ? 2 : 1, 0, 0, 0) });
+            using (var plugin = new Form { Text = "插件 · 启动窗口", Icon = SystemIcons.Information })
+            using (var replacement = new Form { Text = "插件 · 工作窗口" })
+            using (var helper = new Overlay { Text = "插件辅助层" })
+            using (var local = new PinForm())
+            {
+                plugin.Show();
+                local.Show();
+                Until(delegate { return Field(local, "pickerIcon") != null; }, "plugin picker ready");
+                var tray = (TrayWindows)Field(local, "tray");
+                var groups = (System.Collections.IList)PrivateField(tray, "groups");
+                var pin = (NotifyIcon)Field(local, "pickerIcon");
+                ((TextBox)Field(local, "number")).Text = plugin.Text;
+                local.BackgroundAction(0);
+                Until(delegate { return tray.HasHiddenWindows && !Native.IsWindowVisible(plugin.Handle); }, "plugin parked");
+                var group = groups[0];
+                var icon = (NotifyIcon)PrivateField(group, "Icon");
+                var artwork = icon.Icon;
+                local.Close();
+                Check(!local.Visible && !local.IsDisposed, "picker parked independently");
+                ClickTrayIcon(icon);
+                Until(delegate { return Native.IsWindowVisible(plugin.Handle); }, "plugin opens with a single click");
+                // A plug-in may tear down the launcher and only create its real HWND later.
+                plugin.Close();
+                helper.Show();
+                Pump(500); // Cross at least two pruning ticks with no regular window.
+                Check(groups.Count == 1 && groups[0] == group && icon.Visible && icon.Icon == artwork,
+                    "a plugin replacing its HWND must not lose its tray icon between windows");
+                Check(!tray.Any && !tray.HasHiddenWindows && HasPinColor(pin.Icon, false), "no stale hidden window after replacement");
+                ClickTrayIcon(icon, MouseButtons.Right);
+                var panel = (TrayPanel)PrivateField(group, "Panel");
+                Check(panel.Visible && !panel.RestoreButton.Enabled && panel.RemoveButton.Enabled,
+                    "no replacement yet: helper and picker are not activatable, removal remains available");
+                replacement.Show();
+                replacement.WindowState = FormWindowState.Minimized;
+                Until(delegate { return panel.RestoreButton.Enabled; }, "management follows the new ordinary window");
+                ClickTrayIcon(icon);
+                Until(delegate { return !Native.IsIconic(replacement.Handle); }, "existing shortcut opens the replacement window");
+                Check(!local.Visible && panel.IsDisposed && icon.Visible && groups.Count == 1, "opening replacement retains icon and parked picker");
+                var next = Native.ListWindows(local.Handle).Find(w => w.Handle == replacement.Handle);
+                Check(next != null && tray.HideProcess(next, local.Handle) == 1, "re-park only the replacement window");
+                Until(delegate { return !Native.IsWindowVisible(replacement.Handle) && tray.HasHiddenWindows; }, "replacement parked");
+                Check(groups.Count == 1 && PrivateField(group, "Icon") == icon && icon.Visible && helper.Visible,
+                    "re-park reuses the original tray entry and ignores helper windows");
+                replacement.Close();
+                Pump(450);
+                ClickTrayIcon(icon, MouseButtons.Right);
+                var pending = (TrayPanel)PrivateField(group, "Panel");
+                Check(pending != null && !pending.RestoreButton.Enabled && icon.Visible, "plugin closed while parked retains removable icon");
+                pending.RemoveButton.PerformClick();
+                Check(groups.Count == 0 && !icon.Visible && pin.Visible && !local.Visible, "only explicit removal drops the plugin icon");
+            }
+            Console.WriteLine("PASS: plugin HWND replacement, delayed reopen, helper exclusion, icon reuse and explicit-only removal");
+        }
+
+        private static void TestTrayPlacement()
+        {
+            var size = new Size(408, 220);
+            var work = new Rectangle(-1920, -20, 1920, 1040);
+            Point above = TrayPanel.NearTray(new Point(-20, 1040), size, work);
+            Point below = TrayPanel.NearTray(new Point(-20, -40), size, work);
+            Point right = TrayPanel.NearTray(new Point(-1940, 300), size, work);
+            Point left = TrayPanel.NearTray(new Point(20, 300), size, work);
+            Point overflow = TrayPanel.NearTray(new Point(-25, 880), size, work);
+            Check(above.Y + size.Height == work.Bottom - 8 && below.Y == work.Top + 8,
+                "panel sits directly above bottom tray or below top tray");
+            Check(right.X == work.Left + 8 && left.X + size.Width == work.Right - 8,
+                "panel opens inward from left and right trays");
+            Check(work.Contains(new Rectangle(overflow, size)) && overflow.Y + size.Height == 872,
+                "overflow popup anchors the panel to the click on monitors with negative coordinates");
+        }
+
+        private static bool HasPinColor(Icon icon, bool red)
+        {
+            int reds = 0, blues = 0;
+            using (var bmp = icon.ToBitmap())
+                for (int y = 0; y < bmp.Height; ++y)
+                    for (int x = 0; x < bmp.Width; ++x)
+                    {
+                        var c = bmp.GetPixel(x, y);
+                        if (c.A > 128 && c.R - c.B > 70) reds++;
+                        if (c.A > 128 && c.B - c.R > 70) blues++;
+                    }
+            return red ? reds > blues : blues > reds;
+        }
+
+        private static void ClickTrayIcon(NotifyIcon icon, MouseButtons button = MouseButtons.Left)
+        {
+            var handler = typeof(NotifyIcon).GetMethod("OnMouseClick", BindingFlags.Instance | BindingFlags.NonPublic);
+            handler.Invoke(icon, new object[] { new MouseEventArgs(button, 1, 0, 0, 0) });
         }
 
         private static object PrivateField(object instance, string name)
         { return instance.GetType().GetField(name, BindingFlags.Instance | BindingFlags.NonPublic).GetValue(instance); }
 
-        private static void TestTrayPlaceholder()
+        private static void TestTrayPlaceholder(string exe)
         {
             var target = new NativeWindow(); // WinForms' bare native class has no custom icon.
             target.CreateHandle(new CreateParams { Caption = "无图标窗口", Style = 0x10CF0000, X = 80, Y = 80, Width = 360, Height = 260 });
             try
             {
                 using (var form = new Form())
-                using (var tray = new TrayWindows(delegate { }, delegate { }, delegate { }))
+                using (var tray = new TrayWindows(delegate { }))
                 {
                     form.Show();
                     var entry = Native.ListWindows(form.Handle).Find(w => w.Handle == target.Handle);
@@ -361,8 +540,22 @@ namespace WindowPin
                     var group = ((System.Collections.IList)PrivateField(tray, "groups"))[0];
                     var notification = (NotifyIcon)group.GetType().GetField("Icon", BindingFlags.Instance | BindingFlags.NonPublic).GetValue(group);
                     Check(object.ReferenceEquals(notification.Icon, PrivateField(tray, "placeholder")), "notification uses explicit placeholder");
-                    tray.RestoreAll();
-                    Until(delegate { return Native.IsWindowVisible(target.Handle) && !tray.Any; }, "placeholder entry still restores window");
+                    using (var bmp = notification.Icon.ToBitmap())
+                    {
+                        var blue = bmp.GetPixel(bmp.Width / 2, 2);
+                        Check(blue.B > blue.R + 70, "placeholder is still blue");
+                    }
+                    ClickTrayIcon(notification, MouseButtons.Right);
+                    var panel = (TrayPanel)PrivateField(group, "Panel");
+                    Check(panel != null && panel.Visible, "blue placeholder opens the app's management panel");
+                    using (var preview = new Bitmap(panel.Width, panel.Height))
+                    {
+                        panel.DrawToBitmap(preview, new Rectangle(Point.Empty, preview.Size));
+                        preview.Save(Path.Combine(Path.GetDirectoryName(exe), "tray-panel-preview.png"), System.Drawing.Imaging.ImageFormat.Png);
+                    }
+                    panel.RemoveButton.PerformClick();
+                    Until(delegate { return Native.IsWindowVisible(target.Handle) && !tray.Any; }, "placeholder panel removes only the tray item and restores the window");
+                    Check(form.Visible && !form.IsDisposed && panel.IsDisposed, "placeholder removal closes only its panel");
                 }
             }
             finally { target.DestroyHandle(); }
@@ -446,7 +639,7 @@ namespace WindowPin
             {
                 Ink.Init(scale);
                 int opens = 0, exits = 0;
-                using (var trayMenu = TrayWindows.CreateMenu(delegate { opens++; }, delegate { exits++; }))
+                using (var trayMenu = TrayWindows.CreatePickerMenu(delegate { opens++; }, delegate { exits++; }))
                 {
                     var open = (ToolStripMenuItem)trayMenu.Items[0];
                     var exit = (ToolStripMenuItem)trayMenu.Items[2];

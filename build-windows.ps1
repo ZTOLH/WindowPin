@@ -7,7 +7,8 @@ try {
     $opts = @('/nologo','/platform:anycpu','/codepage:65001','/optimize+','/warnaserror+',
               '/r:System.Windows.Forms.dll','/r:System.Drawing.dll','/win32icon:assets\windowpin.ico',
               '/win32manifest:src\windows\app.manifest',
-              '/resource:assets\window-hidden.ico,WindowPin.WindowHidden.ico')
+              '/resource:assets\window-hidden.ico,WindowPin.WindowHidden.ico',
+              '/resource:assets\windowpin-tray.ico,WindowPin.RunningTray.ico')
     $sources = (Get-ChildItem 'src\windows\*.cs').FullName
     & $csc @opts '/target:winexe' "/out:$dest\WindowPin.exe" @sources
     if ($LASTEXITCODE) { throw 'WindowPin.exe build failed' }
