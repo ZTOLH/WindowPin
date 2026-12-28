@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin ⁇ Always-on-Top Window Tool
+# WindowPin ⁇ Herdem li ser Top window Tool
 
-Li ser herêma ku hûn li ser wê dixwînin, ji bo ku hûn bi navê xwe û hejmara xwe ve diçin, hilbijêre pencereyekê.
+Window bi hejmara an sernavê hilbijêre û Enter bitikîne da ku ew li jor.
 
 ## Taybetî
 
-- Bi rêzname, nameya title an app hilbijêre; Ctrl + F ji bo lêgerînê, F5 ji bo nûjenkirina, ↑/↓ ji bo navigation, pêşînekirina zindî
-- Pin li jorê an veguherîne fullscreen bê sînor ku monitor hedef de; herî zêde her 200 ms parastin
-- Windows 2.1 pêşbînî lê zêde bike hide-to-tray, ji tray vegerîne, kêm bikin û şandina-to-bottom
-- Bi awayekî bijartî windowên alîkar nîşan bide an veşêre; navê pencereyan û pêşbînî li cihê xwe bimînin û tu carî neyên şîrove kirin an barkirin
+- Bi index, sernav an navê app hilbijêre; Ctrl+F ji bo lêgerînê, F5 ji bo nûvekirinê, ↑/↓ ji bo geşkirinê, pêşbînîya zindî
+- Pin li ser top an veguherîne fullscreen borderless ku monitor armanca; topmost her 200 ms parastin
+- Windows 2.1 preview lê zêde bike veşêre-to-tray, ji tray vegerîne, kêmtir û send-to-bottom
+- Bi awayekî vebijêrk xuya bike an veşêre pencereyên alîkar; sernavên pencereyan û pêşbînî li herêmî dimînin û tu caran nayên tomarkirin an barkirin
 
 ## Destpêkirina Zû
 
-Windows: download `WindowPin.exe` an sazî ji [Releases](https://github.com/ZTOLH/WindowPin/releases) û bicih bike.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH composing WM pêwîst e):
+Windows: `WindowPin.exe` an sazkerê ji [Releases] ((https://github.com/ZTOLH/WindowPin/releases) dakêşin û bişînin.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH kompozîtkirina WM pêwîst e):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-`Esc` du caran di 0.6 s de bişîne û vegere ser picker; li Windows, li icon tray ji bo derketina.
+Press `Esc` du caran di nava 0.6 s ji bo unpin û vegerin li ser hilbijêr; li Windows, mafê-click icon tray ji bo derketina.
 
 ## Pêdiviyên
 
-Windows 10/11 bi.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite / EWMH û CJK fonts.
+Windows 10/11 bi.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11 / XComposite / EWMH û CJK fonts.
 
 ## Notên
 
-- Binary Windows û sazîner ne îmze kirin; SHA-256 kontrol bikin.
-- Linux tenê piştgiriya rûniştinên X11; windows Wayland yên domdar nayê kontrolkirin.
+- Binary Windows û sazker ne îmze kirin; SHA-256 bicîh bikin. No entry destpêkirin an xizmeta background added e.
+- Linux tenê rûniştinên X11 piştgiriya dike; pencereyên Wayland ên xwecih nikarin werin kontrol kirin.
 
 ## License & Credits
 
-Binêre notên depo; çêkirina script û test: `build-windows.ps1`, `build-linux.sh`.
+Têbînîyên depoyê bibînin; skriptên çêkirin û ceribandin: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
