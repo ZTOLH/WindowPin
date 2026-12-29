@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin ⁇ Ferramenta de ventanas sempre na parte superior
+# WindowPin — Ferramenta para gardar a ventana sempre sobre
 
-Seleccione unha ventana por número ou título e presione Enter para mantelo na parte superior. Incluíu pantalla completa sen fronteiras e restaura o obxectivo cunha doble presión Esc dentro de 0,6 segundos. Disponible para Windows e Linux X11.
+Escolle unha ventana por número ou título e prema Entrar para gardala sempre sobre. Inclúe pantalla completa sen bordos e restaura a ventana de destino con dous pulsos de Esc en menos de 0,6 s. Dispoñible para Windows e Linux X11.
 
 ## Características
 
-- Seleccione por índice, título ou nome da aplicación; Ctrl+F para buscar, F5 para actualizar, ↑/↓ para navegar, vista previa en directo
-- Pinta en cima ou substituto para pantalla completa sen límites que cobre o monitor de destino; manténse a parte superior cada 200 ms
-- Windows 2.1 preview engade ocultar-a-baixo, restaurar desde a bandexa, minimizar e enviar-a-bottom
-- Opcionalmente mostrar ou ocultar as ventanas auxiliares; os títulos e as vistas previas da ventana permanecen locais e nunca se almacenan nin cargan
+- Escolle por índice, título ou nome da aplicación; Ctrl+F para buscar, F5 para refrescar, ↑/↓ para navegar, previsualización en tempo real
+- Garda sobre ou cambia a pantalla completa sen bordos que cubre o monitor de destino; o estado de cima manténdose cada 200 ms
+- A versión 2.1 de Windows engade ocultar na barra de tareas, restaurar da barra de tareas, minimizar e enviar ao fondo
+- Opcionalmente mostra ou oculta as ventanas auxiliares; os títulos das ventanas e as previsualizacións permanecen locais e nunca se gardan ou subixen
 
 ## Comezo rápido
 
-Windows: descarga `WindowPin.exe` ou o instalador desde [Releases](https://github.com/ZTOLH/WindowPin/releases) e executa.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH composición WM requerida):
+Windows: descarga `WindowPin.exe` ou o instalador desde [Releases](https://github.com/ZTOLH/WindowPin/releases) e execútalo.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM necesario):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Presiona `Esc` dúas veces dentro de 0,6 segundos para despejar e volver ao selector; en Windows, fai clic dereito no icono da bandeira para saír.
+Preme `Esc` dous veces en menos de 0,6 s para desanclar e volver ao selector; no Windows, preme o botón dereito do ícono na barra de tareas para sair.
 
 ## Requisitos
 
-Windows 10/11 con.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH e fontes CJK.
+Windows 10/11 con.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH e fuentes CJK.
 
 ## Notas
 
-- Os binarios e instaladores de Windows non están asinados; verifique SHA-256. Non se engade entrada de inicio ou servizo de fondo.
-- Linux só admite sesións X11; as ventanas Wayland nativas non se poden controlar.
+- Os binarios de Windows e o instalador non ten firma; verifique o SHA-256. Non se engade entrada de arranque ni servizo de fondo.
+- O Linux só admite sessiós X11; non é posible controlar ventallas nativas Wayland.
 
 ## Licencias e créditos
 
-Ver notificacións do repositorio; scripts de construción e probas: `build-windows.ps1`, `build-linux.sh`.
+Vea as notícias do repositorio; os scripts de compilación e testes: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
