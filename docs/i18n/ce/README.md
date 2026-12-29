@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Always-on-Top Window Tool
+# WindowPin — Төрәләнгә җәйләнгән үзәк төрләре
 
-Pick a window by number or title and press Enter to keep it on top.Includes borderless fullscreen and restores the target with a double Esc press within 0.6 s.Available for Windows and Linux X11.
+Үзәкны нумбера яки аты буенча танла һәм Enter басып күтәрә. Борынгы күләме һәм 0.6 сәгат булып җәйләнгән үзәкны алып күчерә. Windows һәм Linux X11 өчен мөмкин
 
 ## Функции
 
-- 1,99 $ USD Select by index, title or app name; Ctrl + F to search, F5 to refresh, ↑ / ↓ to navigate, live preview
-- Pin on top or switch to borderless fullscreen covering the target monitor; Topmost maintained every 200 ms - Advertisement
-- Windows 2.1 preview addo hide-to-tray, restore from tray, minimize and send-to -bottom
-- По желанию показывать или скрывать окна помощника; названия окон и предварительные просмотры остаются локальными и никогда не сохраняются или не загружаются
+- Индекс, ат, яки үзәк аты буенча танла; Ctrl+F өчен төшә, F5 өчен яңыла, ↑/↓ өчен навигация, жәйләнгән күрсәтмә
+- Төрәләнгән һәм җәйләнгән төрәләнгән үзәк булып күтәрә, мөмкин 200 мс булып күтәрелә
+- Windows 2.1 үзәк җәйләнгән үзәк, төшә, төшә, һәм аяк күтәрә
+- Көйләнгән үзәк булып күтәрелә яки күтәрелә; үзәк атлары һәм күрсәтмәләр җәйләнгән һәм сакланмый, һәм күтәрелмәй
 
 ## Quick Start
 
-Windows: deskar `WindowPin.exe` o el instalador da [Releases] (https://github.com/ZTOLH/WindowPin/releases) e lanzar.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM required):
+Windows: `WindowPin.exe` яки инсталляторны [Releases](https://github.com/ZTOLH/WindowPin/releases) буенча төшә һәм алып күчә
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM яки):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Ubuntu (Ubuntu): 10.04 LTS.
-Press `Esc` two times within 0.6 s to unpin and return to the picker; in Windows, right-click the tray icon to exit.
+Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`
+0.6 сәгат булып җәйләнгән үзәкны күтәрә һәм алып күчә; Windowsда, төшә үзәкне күтәрә
 
 ## Рекомендации
 
-Windows 10/11 with.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH and CJK fonts.
+Windows 10/11.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH һәм CJK fonts
 
 ## Ноты
 
-- Windows binary and installer are unsigned; verify SHA-256.No startup entry or background service is added.
-- Linux ха 11-сесияха; нативные Wayland windows не могут быть контролированы.
+- Windows бинарий һәм инсталляторлары тауышлы; SHA-256 артында күзәт. Башлау эшләнми, яхшылар һәм бакграунд сервислары күчерелми.
+- Linux X11 сессияларына тәкъдим ителә; мөхиттәге Wayland фәнләре үзләренә күрә булмый.
 
 ## Licence & Credits
 
-See repository notices; build scripts and tests: `build-windows.ps1`, `build-linux.sh`.
+Сайтның хабарларын күзәт; һәм үздәге үзәк һәм тестләр: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
