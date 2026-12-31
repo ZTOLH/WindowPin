@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindePin — Tool foar ‘t eet-gein winde
+# WindowPin - Altyd- boppe- op finster arkName
 
-Kies in winde op ‘t nummer of titel en druk Enter om ‘t op ‘t bovenste te hâlde. Bie de borderless fullscreene en herstelt de doel winde mei dwaal Esc binnen 0.6 s. Tegewoart for Windows en Linux X11.
+Selektearje in finster op nûmer of titel en druk Enter om it boppe te hâlden. Omfettet râneleas folskerm en herstelt de doelfinster mei in dûbele Esc- toets yndruk binnen 0, 6 sekonden. Beskikber foar Windows en Linux X11.
 
 ## Funksjes
 
-- Kies op indeks, titel of appnaam; Ctrl+F te zoekje, F5 te verfrisje, ↑/↓ te navigeere, live preview
-- Pin op ‘t bovenste of wèrde oonder de borderless fullscreene op ‘t doelmonitoer; de bovenste hâldt elke 200 ms
-- Windows 2.1 preview veur 't verberge in tray, herstel út tray, minimaliseer en stèn oonder
-- Optioneel zien of verberge heeplin winde; winde-titels en previews blyve lokal en wèrde nooit besjouw of opgeleve
+- Selektearje op yndeks, titel of applikaasjenamme; Ctrl+F om te sykjen, F5 om te ferfarskjen, ↑/↓ om te navigearjen, live foarbyld
+- Oan boppekant fêstmeitsje of oersette nei râneleas folskerm dat it doelbyldskerm bedekt; de top wurdt elke 200 ms behâlden
+- Windows 2. 1 foarbyld foeget ferbergje- yn- laadbalke, weromsette út lade, minimalisearje en nei ûnderen sette ta
+- Opsjoneel helpfinsters sjen litte of ferbergje; finstertitels en foarbylden bliuwe lokaal en wurde nea bewarre of opladen
 
 ## Snelstart
 
-Windows: laad `WindowPin.exe` of de installer vaan [Releases](https://github.com/ZTOLH/WindowPin/releases) en runne.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM vereist):
+Windows: download `WindowPin.exe` of it ynstallaasjeprogramma fan [Releases] (https://github.com/ZTOLH/WindowPin/releases) en stjoer it út.
+Linux x86- 64 / X11 (GTK 3. 24, XComposite, EWMH compositing WM fereaske):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Druk `Esc` twaals binnen 0.6 s om te onpinne en te gein de picker; op Windows, kliks rechts op de tray-icoon om te sliep.
+De namme komt ek foar as: Zw.
+De stêd waard yn de 12e iuw stifte en is sûnt it begjin fan de 20e iuwen in wichtige havenstêd.
 
 ## Fersiken
 
-Windows 10/11 mei.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH en CJK fonts.
+De 10e iuw f.Kr. is de perioade fan 'e njoggentjinde, tweintichste en tritiger jierren fan it earste milennium foar Kristus.
 
 ## Notysje
 
-- Windows binarie en installer is ondertekend; kontroleer SHA-256. Gein start-up inlog of achtergrond dienst is toegevoegd.
-- Linux stuet X11 sessies sje; native Wayland winne kan neet gecontroleerd.
+- Windows- binêre triemmen en ynstallaasjeprogramma binne net ûndertekene; kontrolearje SHA- 256. Gjin opstartynfier of eftergrûntsjinst wurdt tafoege.
+- Linux stipet allinne X11 sesjes; native Wayland finsters kinne net beheard wurde.
 
 ## Lisinsje en tankbewiis
 
-Zie repository berjier; bouw skript en test: `build-windows.ps1`, `build-linux.sh`.
+Sjoch foar opslachplakken; bouskripts en tests: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

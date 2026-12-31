@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Àrd-sgeuladh agus àrd-sgeuladh dhuibh
+# WindowPin ⁇ Always-on-Top Tool uinneag
 
-Cuir an t-àrd a bheil i gceart agus b’fhaidh a’ fheàrr a’ chleachd, agus b’fhaidh a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an t-àrd agus a’ fheàrr a’ chleachd a’ fheàrr a’ chleachd gu bheir an
+Tagh uinneag le àireamh no teideal agus briog Enter gus a chumail air mullach. Tha làn-sgrìn gun chrìoch a 'toirt a-steach agus bidh e a' ath-nuadhachadh an targaid le brùthadh Esc dùbailte taobh a-staigh 0.6 s. Ri fhaighinn airson Windows agus Linux X11.
 
 ## Feartan
 
-- Tàlaidh agus dàna agus fàiltean agus app; Ctrl+F chun a bheil a thàlaidh, F5 chun a bheil a thàlaidh, ↑/↓ chun a bheil a thàlaidh, prìos agus a bheil a thàlaidh
-- Tàirgean air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuimhneachadh dàna chun a bheil iomtach agus iomtach air an t-sùil agus cuim
-- Windows 2.1 airbhris air an t-sgrìobh agus cùl a’ chlàr, cùl a’ chlàr, a’ bheag a’ chlàr agus a’ bheag a’ chlàr
-- B’ ann am bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith a’ chuid gu bith
+- Tagh le index, tiotal no ainm app; Ctrl+F airson rannsachadh, F5 gus ùrachadh, ↑/↓ airson seòladh, sealladh-suidheachadh beò
+- Pin air a 'mhullach no atharrachadh gu làn-sgrìn gun chrìoch a' còmhdach an t-siostam-smòran amas; co-dhiù air a chumail suas gach 200 ms
+- Bidh ro-shealladh Windows 2.1 a 'cur cuibheadh gu tray, ath-bheothachadh bho tray, a' lùghdachadh agus a 'sgaoileadh gu bonn
+- A 'taisbeanadh no a' falachadh uinneagan cuideachadh; bidh tiotalan uinneagan agus ro-shealladh aca ann an àite agus cha tèid an sàbhaladh no a luchdachadh suas
 
 ## Tòisich luath
 
-Windows: cuimhneadh `WindowPin.exe` gu bheil an t-àireamh agus cuimhneadh iad a chur i gceàrran [Releases](https://github.com/ZTOLH/WindowPin/releases) agus cuimhneadh iad.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM required)
+Windows: luchdachadh a-nuas `WindowPin.exe` no an stàlaiche bho [Releases](https://github.com/ZTOLH/WindowPin/releases) agus ruith e.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM a dhìth):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Bheir `Esc` dà chlàr iomadh 0.6 s do chuir a bheil a’ fheàrr agus a’ fheàrr iad; i Windows, cuir dà chlàr iomadh iomadh do traidh.
+Press `Esc` dà uair taobh a-staigh 0.6 s gus a 'deas agus tilleadh gu picker; air Windows, cliog air an ìomhaigh tray gus falbh.
 
 ## Riatanasan
 
-Windows 10/11 le.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH agus CJK fonts.
+Windows 10/11 le.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite / EWMH agus CJK fonts.
 
 ## Notaichean
 
-- Bìnean agus an t-ainmcheàr a’ Windows airdeachadh; bheir an t-òrda SHA-256. Dèanamh gu bheir an t-àrd a’ chleas agus an t-sùil a’ chlachd a’ chlachd.
-- Tarraingh an X11 agus dèanamh gu bheir an t-àrd a’ chlachd; nìneachadh an t-àrd a’ chlachd a’ chlachd.
+- Tha binaries Windows agus stàlaiche neo-sgrìobhadh; dearbhaich SHA-256. Chan eil clàr tòiseachaidh no seirbheis cùl-bhunaidh air a chuir ris.
+- Tha Linux a 'toirt taic do seisean X11 a-mhàin; chan urrainnear uinneagan Wayland dùthchasach a riaghladh.
 
 ## Cead & Crìdean
 
-B’ ann an t-òrda a’ ràdh; bìnean agus tèarsa: `build-windows.ps1`, `build-linux.sh`.
+Faic aithisgean stòr; sgrìobhainnean togail agus deuchainnean: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

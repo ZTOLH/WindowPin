@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Eina per posar finestres en posició superior
+# WindowPin ⁇ Sempre a la part superior de l'eina de finestra
 
-Seleccioneu una finestra per número o títol i premeu Enter per mantenir-la en posició superior. Inclou fullscreen sense borde i restaura la finestra seleccionada amb un doble Esc dins de 0,6 s. Disponible per a Windows i Linux X11.
+Selecciona una finestra per número o títol i premeu Enter per mantenir-la en la part superior. Incloue pantalla completa sense límits i restaura l'objectiu amb una doble premsa Esc en 0,6 s. Disponible per Windows i Linux X11.
 
 ## Característiques
 
-- Selecció per índex, títol o nom de l'aplicació; Ctrl+F per cercar, F5 per actualitzar, ↑/↓ per navegar, vista en temps real
-- Posar en posició superior o canviar a fullscreen sense borde que cobri el monitor de la finestra seleccionada; la posició superior es manté cada 200 ms
-- La versió 2.1 de Windows afegit: ocultar a la barra d'icons, restaurar des de la barra d'icons, minimitzar i enviar a dalt
-- Opcionalment mostrar o ocultar finestres d'ajuda; els títols i previsió de les finestres es mantenen locals i mai es guarden ni s'envien
+- Seleccionar per index, títol o nom de l'aplicació; Ctrl+F per a la recerca, F5 per a la actualització, ↑/↓ per navegar, vista d'avant en viu
+- Pin en la part superior o canviar a pantalla completa sense límit que cobreixi el monitor objectiu; mantingut maximament cada 200 ms
+- Windows 2.1 preview addiciona ocultar-a-placa, restaurar de placa, minimitzar i enviar-a-país
+- Opcionalment mostrar o ocultar les finestres auxiliars; els títols de les finestres i les previs d'obra es mantenen locals i mai s'estalven o submeten
 
 ## Un començament ràpid
 
-Windows: descarregui `WindowPin.exe` o l'instal·lador des de [Releases](https://github.com/ZTOLH/WindowPin/releases) i executi-ho.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM necessari):
+Windows: descarregueu `WindowPin.exe` o l'instal·lador des de [Releases](https://github.com/ZTOLH/WindowPin/releases) i executar-lo.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH composta WM requerida):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`
-Premeu `Esc` dues vegades dins de 0,6 s per desfer la pinatge i tornar a la selecció; al Windows, feu clic dret sobre l'icona de la barra per sortir.
+Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
+Premere `Esc` dues vegades en un període de 0,6 s per desinstalar-se i tornar al selector; a Windows, clic amb el botó dret sobre l'icona del tall per sortir.
 
 ## Requisits
 
-Windows 10/11 amb.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH i fonts CJK
+Windows 10/11 amb.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH i fonts CJK.
 
 ## Notes
 
-- Els binaris i l'instal·lador per a Windows són sense signatura; verifica el SHA-256. No es crea cap entrada de inici ni servei en fons.
-- Linux només supporta sessions X11; no es poden controlar finestres natives Wayland.
+- Windows binaries i instal·lador no estan signats; verifiqui SHA-256. No s'afegeix entrada de arrancament o servei d'esfondrament.
+- Linux només dóna suport a sessions X11; les finestres Wayland natives no es poden controlar.
 
 ## Licència i crèdits
 
-Veure les notificacions del repositori; els scripts d'execució i proves: `build-windows.ps1`, `build-linux.sh`.
+Vegeu avisos de repositori; scripts i proves de construcció: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
