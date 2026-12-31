@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Хевээр-даа деңзиде терезе курлавыры
+#  ⁇ WindowPin ⁇ Always-on-Top Window Tool
 
-Терезени даңзы-биле азы ат-биле чыып алгаш, Enter деп клавиатурга түргеш, ооң үстүнде тудуп алыр. Экранның чамдык кезээн чедер болгаш, 0.6 сек дургузунда экиртип ап болур. Windows биле Linux X11-ге дилээр.
+ ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 🇪 ⁇ 🇪 ⁇ 🏼 ⁇ 🇪 ⁇ ✨ ⁇ 🇪 ⁇ ⁇ 🇪 ⁇ 🔥 ⁇ 🇪 ⁇ 💪 ⁇ 🇪 ⁇ 👉 ⁇ 🇪 ⁇ 🌸 ⁇ 🇪 ⁇ 💙 ⁇ 🇪 ⁇ 💞 ⁇ 🇪 ⁇ ￼ ⁇ 🇪 ⁇ ‬ ⁇ 🇪 ⁇ 
 
 ## Функциялар
 
-- Индекс, аттары азы апплет ат-биле чиир; Ctrl+F -ни тыпкаш, F5 -ни чаартыр дээш, ↑/↓ -ти шилчип, доостур алдыныыр
-- Күжүрер азы чег чок, чамдык экранны каптаашкынга шилчидир; эң-не улугу 200 мсек дургузунда быжыгланып турар
-- Windows 2.1 көрүкчүзи-биле тракка сактырар, трактан катап тургузар, чидиглээр болгаш доозупка чедирер
-- Колдак терезелерни көргүзер азы жадыр; терезилерниң ады болгаш чаңчылчаан көрүкчүлери ол-ла черде калыр, а сактып ап же жүктөп алыр чок
+-  ⁇ ️ Select by index, title or app name; Ctrl+F to search, F5 to refresh, ↑/↓ to navigate, live preview ⁇ ️ ⁇ ️ ⁇ 🏻
+-  ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 
+-  ⁇ Windows 2.1 preview adds hide-to-tray, restore from tray, minimize and send-to-bottom
+-  ⁇ Optionally show or hide helper windows; window titles and previews stay local and are never saved or uploaded (Optionally, show or hide help window; window title and previews remain local and are not saved or upload
 
 ## Шынжыры-биле эгелей бээр
 
-Windows: `WindowPin.exe`-ни азы ооң хыналдачызын [Releases](https://github.com/ZTOLH/WindowPin/releases)-ден дужаап алгаш, ону чоруптаар.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH композитинг WM дилээр):
+ ⁇ Windows: download `WindowPin.exe` or the installer from [Releases](https://github.com/ZTOLH/WindowPin/releases) and run it.
+ ⁇ Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM required):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Тыва Республиканың 100 чылында: Т.
-1962 чылдан бээр, «Спутник» деп аттыг телекоммуникация системазы-биле кады ажылдап келген; ол үеден эгелеп, «Восток» телеканалы база «Россия» радиостанциязының эфиринге үнген.
+ ⁇ Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`
+ ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 🇪 ⁇ 🇪 ⁇ ️ ⁇ 🔥 ⁇ ️ ⁇ ✨ ⁇ ️ ⁇ 
 
 ## Негелделер
 
-Windows 10/11 with.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH and CJK fonts.
+ ⁇ Windows 10/11 with.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH and CJK fonts.
 
 ## _Чаа
 
-- Windows бинарлары болгаш хыналдачыга колдуунда-ла бижиттинмейн турар; SHA-256 деп кодту хынаар. Баштапкы киирер ёзулуг азы ортузунга ажылы чок.
-- Linux X11 сессияларны-даа деткиир; Wayland терезелерин башкарып шыдавас.
+-  ⁇ Windows binaries and installer are unsigned; verify SHA-256. No startup entry or background service is added.
+-  ⁇ Linux supports X11 sessions only; native Wayland windows cannot be controlled.
 
 ## Лицензия
 
-1986 чылдан тура, «Спутник» деп ат-биле ажылдап эгелээн.
+ ⁇ See repository notices; build scripts and tests: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

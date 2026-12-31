@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin - IэщIагъэлI фокIадэм щылажьэр
+#  ⁇ WindowPin ⁇ Always-on-Top Window Tool
 
-IуэрыIуатэ
+ ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 🇪 ⁇ 🇪 ⁇ 🏼 ⁇ 🇪 ⁇ ✨ ⁇ 🇪 ⁇ ⁇ 🇪 ⁇ 🔥 ⁇ 🇪 ⁇ 💪 ⁇ 🇪 ⁇ 👉 ⁇ 🇪 ⁇ 🌸 ⁇ 🇪 ⁇ 💙 ⁇ 🇪 ⁇ 💞 ⁇ 🇪 ⁇ ￼ ⁇ 🇪 ⁇ ‬ ⁇ 🇪 ⁇ 
 
 ## Iэмалхэр
 
-- IуэрыIуатэр
-- ПхыщIэ нэщхъыфIым е щIыIэпщIэм и фокIадэм щыдгъэкIуэкIа Iуащхьэмахуэм, нэхъ лъапIэр 200 мсек-кIэ къэувэжынущ
-- Windows 2.1-м и пIэIуащхьэхэм я IэщэкIэ щыхьэт техъуэ, къэдгъэкIыжыныр, нэхъ мащIэу щытынрэ фокIадэм щызыхуэкIуэнымрэ
-- Iэмал имыIэу яфIэгъэщIэгъуэн е фэеплъ фIыцIэхэр; фIыхъужь щитхэр икIи ипэкIуэцIхэр щылIэщ, ауэ зэи яхъумэжкъым икIа нэхъ мащIэкъым
+-  ⁇ ️ Select by index, title or app name; Ctrl+F to search, F5 to refresh, ↑/↓ to navigate, live preview ⁇ ️ ⁇ ️ ⁇ 🏻
+-  ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 
+-  ⁇ Windows 2.1 preview adds hide-to-tray, restore from tray, minimize and send-to-bottom
+-  ⁇ Optionally show or hide helper windows; window titles and previews stay local and are never saved or uploaded (Optionally, show or hide help window; window title and previews remain local and are not saved or upload
 
 ## ПIалъэ кIэщIым и щыхьэт
 
-Windows: здытелъхьэ `WindowPin.exe`-р е и IэщIагъэлIыр [Releases] (https://github.com/ZTOLH/WindowPin/releases) -м щыщу икIи зыгъэзащIэ.
-Linux x86- 64 / X11 (GTK 3. 24, XComposite, EWMH compositing WM):
+ ⁇ Windows: download `WindowPin.exe` or the installer from [Releases](https://github.com/ZTOLH/WindowPin/releases) and run it.
+ ⁇ Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM required):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Тхыдэ 0.6 с-м и кIэм щIигъукIэ зыхищIа `Esc`-р къищтэн папщIэ, Windows-ым щыдгъэкIыжыну дзыхьмыщI щIыпIэр (траву) щритын хуейщ.
+ ⁇ Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`
+ ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 🇪 ⁇ 🇪 ⁇ ️ ⁇ 🔥 ⁇ ️ ⁇ ✨ ⁇ ️ ⁇ 
 
 ## Iэмалхэр
 
-Windows 10/11-м и.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH икIи CJK фонтхэр.
+ ⁇ Windows 10/11 with.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH and CJK fonts.
 
 ## НэхъыщIэ
 
-- Windows binary-хэр икIи гъэтIылъыпIэр ямыхъумэ; зыхищI SHA-256. IэщэкIэ иригъэкIуэкIыну нэпсэ е фокIадэм щылажьэу хэтми къыдогъэкIынкъым.
-- Linux-м и ужькIэ X11 сеансхэр фIэкIа; Wayland window-хэм я Iуэху щызыгъэзащIэр къагурымыIуэркъым.
+-  ⁇ Windows binaries and installer are unsigned; verify SHA-256. No startup entry or background service is added.
+-  ⁇ Linux supports X11 sessions only; native Wayland windows cannot be controlled.
 
 ## Лицензэ & Iуэхутхьэбзэхэр
 
-ЩIылъагъу репозиторийм и жэуапхэр; зэхэгъэкIын IэдакъэщIэкIхэр икIи тестхэр: `build-windows.ps1`, `build-linux.sh`.
+ ⁇ See repository notices; build scripts and tests: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

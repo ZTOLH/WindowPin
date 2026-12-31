@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin - ХIалкIун- тIаде- бачунеб бухьен
+#  ⁇ WindowPin ⁇ Always-on-Top Window Tool
 
-Рачун тIаде боса тирезда цойгидал номерал ва бутIаби, хадуб гьеб бет1ералда чIезабизе учун Enter батун. Квартираздаго букIуна борталъулаб экранги, 0.6 секундалъ цо-цо бакIазде буссинабуна клавиша Esc бихьараб мехалда. Windows ва Linux X11-ялъе хIалтIизе буго
+ ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 🇪 ⁇ 🇪 ⁇ 🏼 ⁇ 🇪 ⁇ ✨ ⁇ 🇪 ⁇ ⁇ 🇪 ⁇ 🔥 ⁇ 🇪 ⁇ 💪 ⁇ 🇪 ⁇ 👉 ⁇ 🇪 ⁇ 🌸 ⁇ 🇪 ⁇ 💙 ⁇ 🇪 ⁇ 💞 ⁇ 🇪 ⁇ ￼ ⁇ 🇪 ⁇ ‬ ⁇ 🇪 ⁇ 
 
 ## ФункцIиял
 
-- Индекс, цIар ёки программал исм бўйича танлаш; Ctrl+F излаш учун, F5 янгилаш учун ↑/↓ юриш қилиш учун, жонли кўриниш
-- ЦIикIкIун цIалун гIемераб экраналде кколев монитор; цо-цо пикраби х1алтIизарулел руго 200 мс-алъ
-- Windows 2.1-алъул цебеккунисеб версияялъ хасго бакIалда чIезабизе, бакьалдаса цIунизе, кIудияблъун гьабизе ва тIаде щвезариялъе хIалтIаби гьаруна
-- ХIалтIисеб тIер чIезабизе кIола показывать или прятать окна помощника; окна названия и предварительные просмотры остаются локальными и никогда не сохраняются или загружаются
+-  ⁇ ️ Select by index, title or app name; Ctrl+F to search, F5 to refresh, ↑/↓ to navigate, live preview ⁇ ️ ⁇ ️ ⁇ 🏻
+-  ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 
+-  ⁇ Windows 2.1 preview adds hide-to-tray, restore from tray, minimize and send-to-bottom
+-  ⁇ Optionally show or hide helper windows; window titles and previews stay local and are never saved or uploaded (Optionally, show or hide help window; window title and previews remain local and are not saved or upload
 
 ## ЦIикIкIун байбихьи
 
-Windows: `WindowPin.exe` яги [Releases](https://github.com/ZTOLH/WindowPin/releases)-алдаса инсталлятор тIаде босун ва рагьун.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH композитияб WM къваригIуна):
+ ⁇ Windows: download `WindowPin.exe` or the installer from [Releases](https://github.com/ZTOLH/WindowPin/releases) and run it.
+ ⁇ Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM required):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-`Esc` 2 нухалъ 0.6 секундалъулъ цIунизе ккола, чIваялъул ва пикрабе ине лъугьиналъе; Windows-алда, тIаде жубана барабанаб гIанкIа къватIибе бахъинабиялъе
+ ⁇ Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`
+ ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 🇪 ⁇ 🇪 ⁇ ️ ⁇ 🔥 ⁇ ️ ⁇ ✨ ⁇ ️ ⁇ 
 
 ## Требования
 
-Windows 10/11.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH ва CJK фонтазулгун.
+ ⁇ Windows 10/11 with.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH and CJK fonts.
 
 ## Нужные заметки
 
-- Windows-алъул бинарал ва лъун бугеб программа подписка гьечIо; проверьте SHA-256. Нет добавленного запускающегося ввода или фоновой службы.
-- Linuxалъ гIуцIун буго цо-цо X11 сессиял; Wayland тIадецуйазул террасаби чIезаризе бегьуларо.
+-  ⁇ Windows binaries and installer are unsigned; verify SHA-256. No startup entry or background service is added.
+-  ⁇ Linux supports X11 sessions only; native Wayland windows cannot be controlled.
 
 ## Лицензиял ва сертификациял
 
-КIалъазе репозиториялъул хабаралги; гIуцIизе скриптазул ва тестазул: `build-windows.ps1`, `build-linux.sh`.
+ ⁇ See repository notices; build scripts and tests: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
