@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Il-ħajt tal-karż ta’ jumma
+# WindowPin — Għodda tat-Tieqa Dejjem fuq Fuq
 
-Tħaġġġi jumma biex jkunu numru jew ħajt, u jkunu f’kunzil il-karż. Jkunu tajjeb li jikbru fuq il-karż u jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jkunu tajjeb li jk
+Agħżel tieqa bin-numru jew it-titlu u agħfas Enter biex iżżommha fuq nett. Jinkludi fullscreen bla fruntieri u jirrestawra l-mira bi pressa Esc doppja fi żmien 0.6 s. Disponibbli għall-Windows u Linux X11.
 
 ## Karatteristiċi
 
-- Seġġa b’indeks, titlu jew nome tal-app; Ctrl+F għal ikkunċi, F5 għal rifresha, ↑/↓ għal navigazzjoni, preżentazzjoni live
-- Pin fuq il-karba jew twelg il-ħajt b’kumpliment fuq il-monitor jew il-karba fuq il-karba; il-karba ġewwa jew ġewwa kien ħajt 200 ms
-- Windows 2.1 preview jieħu ħajt il-karż, ħajt minn il-karż, minimizza u jkunu f’kber
-- Mhux jekk jibbukkja jew jibbukkja jinħar il-karatteri; il-ħajt u il-karatteri jgħidu l-ħajt jew jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħajt u jgħidu l-ħ
+- Agħżel bl-indiċi, it-titlu jew l-isem tal-app; Ctrl+F biex tfittex, F5 biex taġġorna, ↑/↓ biex tinnaviga, preview live
+- Pin fuq nett jew aqleb għal fullscreen bla fruntieri li jkopri l-monitor fil-mira; fuq nett jinżamm kull 200 ms
+- Il-preview tal-Windows 2.1 iżżid il-ħbi għal trej, tirrestawra mit-trej, timminimizza u tibgħat mal-qiegħ
+- B'għażla uri jew aħbi twieqi helper; it-titli tat-twieqi u l-previews jibqgħu lokali u qatt ma jiġu ssejvjati jew imtella’
 
 ## Bidu malajr
 
-Windows: jekk il-karriż tal-istallar jew `WindowPin.exe` minn [Releases](https://github.com/ZTOLH/WindowPin/releases) u jekk il-karriż.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM required):
+Windows: niżżel `WindowPin.exe` jew l-installatur minn [Releases](https://github.com/ZTOLH/WindowPin/releases) u ħaddem.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH kompost WM meħtieġ):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Qiegħu `Esc` twieħed f’0.6 s biex jikbru u jikbru f’iktar; fuq Windows, jkunu il-klik kien il-iktar.
+Agħfas `Esc` darbtejn fi żmien 0.6 s biex tneħħi l-pinnijiet u terġa 'lura lejn il-picker; fuq il-Windows, ikklikkja bil-lemin fuq l-ikona tat-trej biex toħroġ.
 
 ## Rekwiżiti
 
-Windows 10/11 bil-.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH u fonti CJK.
+Windows 10/11 b'.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH u fonts CJK.
 
 ## Noti
 
-- Il-binarji tal-Windows u il-installer jikbru; jkunu il-SHA-256. M’għidu ġieħ li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li jkunu ħajt li j
-- Il-linux jgħidu X11 session li jkunu; il-karatteri Wayland originali jkunu kif jkunu kontrollati.
+- Il-binarji u l-installatur tal-Windows mhumiex iffirmati; jivverifika SHA-256. L-ebda dħul tal-istartjar jew servizz fl-isfond ma huwa miżjud.
+- Linux jappoġġja sessjonijiet X11 biss; it-twieqi indiġeni ta' Wayland ma jistgħux jiġu kkontrollati.
 
 ## Il-liċenzja u l-krediti
 
-Jekk jekk il-karatteri tal-repo; il-karatteri tal-ħajt u il-testi: `build-windows.ps1`, `build-linux.sh`.
+Ara l-avviżi tar-repożitorju; jibnu skripts u testijiet: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Toola އިން މުރާ އިން
+# WindowPin — އަބަދުވެސް-މައްޗަށްވާ ވައިޑްރޯލް މިސާލު
 
-އިން އިން ކެ ވެ އުން އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިން މުރާ އިނ
+ނަންބަރު ނުވަތަ ނަމަކުން ވިންޑޯއެއް ހޮވައި އެވިންޑްއޯގެ މައްޗަށް ބަހައްޓަން Enter ފިޔަވަޅަށް ދަމަށެވެ. ހުރަހެއްނެތް ފުލްސްކްރީނަށް ބަދަލުކޮށްދެއެވެ އަދި ދެފަހަރު Esc ފިޔަވާ އެހެން ތަނެއްގައި ފިޔަވައި 0.6 ސިކުންތުގެ ތެރޭގައި އަމާޒު އަނބުރާ ގެންނައެވެ. ވުޑްރޯޒް އާއި ލިނޮކްސް X11 އަށް ލިބެންވެއެވެ.
 
 ## ސިފަތައް
 
-- Ixu 3a, tis, 3a 3a 3a; Ctrl+F 3a 3a 3a, F5 3a 3a 3a, ↑/↓ 3a 3a 3a, 3a 3a 3a 3a
-- Pin aan kārī އުން މު މިން މު މިން މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މި މ
-- Windows 2.1 iwaru އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުން އުނ
-- Meevaa އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އުމު މިން އ
+- ލިސްޓް، ޝިފްޓް ނުވަތަ އެޕްލިކޭޝަންގެ ނަން ބޭނުންކޮށްގެން ދުކުރާށެވެ. Ctrl+F އިން ހޯދުމަށް، F5 އިން އަލުން ފަށަން، ↑/↓ އިން ދަތުރުކުރުމަށް، ދިރޭ ނަޒަރިއްޔާތުން
+- މަންޒިލް މޮނިޓަރ ފުރަގަސްދޭގޮތަށް ހުރަސްދަނޑިއެއްނެތި ފުރިހަމަ ސްކްރީންއަށް ބަދަލުކޮށް ނުވަތަ އެއަށް ފިއްތާލާށެވެ. ކޮންމެ 200 މިލިސިކުން އެންމެމަތީގެ ބައި ހިފެހެއްޓުން
+- ވައިންޑޯސް 2.1 ގެ ނަޒަރު ހިންގުން، ތަށިގައި ވަންހަނާކުރުން، ތަޅުން ތެރެއިން އަނބުރާ ގެންދިއުން، ކުޑަކުރުމާއި ތިރީއަށް ފޮނުވުން އިތުރުކުރެއެވެ
+- މަންދޫބުން ފެންނަ ނުވަތަ ނުފެންނަގޮތަށް ބަދަލުކުރުން: ވިންޑޯގެ ނަންތަކާއި ކުޑަ ތަފްސީލުތައް ރަށުތެރޭގައި ބެހެއްޓޭނެ އަދި ރައްކާނުކުރާނެއެވެ.
 
 ## އަވަސް ފެށުން
 
-Windows: `WindowPin.exe` u 1234567890000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM required):
+ވިންޑޯސް: `WindowPin.exe` ނުވަތަ [ރިލީޒް] (https://github.com/ZTOLH/WindowPin/releases) އިން ހަރުކުރާފަރާތު ޑާއުންލޯޑްކޮށް ހިންގާށެވެ.
+ލިނޮކްސް x86-64 / X11 (GTK 3.24، XComposite، EWMH އެކުލަވާލާ WM ބޭނުންވެއެވެ):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Deeban / Ubutu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-`Esc` 2 kārāni 0.6 s ikti 3a̱rāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kār
+ޑެބިއަން/އުބުނޫޓް: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
+`Esc` 0.6 ސިކުންތުގެ ތެރޭގައި ދެފަހަރު ދަމައިގަތުމުން އެޕިން ނެތިގޮސް ހޮވާ ފަރާތަށް އެނބުރި އަންނާނެއެވެ؛ ވިންޑޯސްގައި، ބޭރަށްދިއުމަށްޓަކައި ޓްރޭގެ އައިކޮންއަށް ކަނާތްފަރާތުން ިކްކުރާށެވެ.
 
 ## ބޭނުންތެރިކަން
 
-Windows 10/11 ke.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH, i CJK font.
+.NET Framework 4.x އާއިއެކު ވިންޑޯސް 10/11؛ ލީނޫކްސް x86-64، glibc 2.34+, GTK 3.24، X11/XComposite/EWMH އަދި CJK ފޮންޓްތައް
 
 ## ލިއުންތައް
 
-- Windows ibinarii u 3dhaa kalaanu; SHA-256 kaa mālī. Kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni kārāni
-- Linux X11 sessions ke kārī kārī; mālān Wayland windows kārī kārī.
+- ވައިންޑޯސް ބައިނަލްއަޤްވާމީ އަދި ހަރުކުރާ ފައިލްތައް ސޮއިނުކުރެވިފައިވެއެވެ. SHA-256 ތަހުގީގުކުރައްވާށެވެ. ފެށުމުގެ އެއްވެސް ލިޔުމެއް ނުވަތަ ފުރަގަހުގެ ޚިދުމަތެއް އިތުރުކޮށްފައެއް ނުވެއެވެ.
+- ލިނޫސްއިން X11 ސެޝަންތަކަށް އެކަނި އެހީތެރިވެދެއެވެ. ވަޔަލެންޑްގެ އަމިއްލަ ވިންޑޯތައް ކޮންޓްރޯލް ނުކުރެވޭނެއެވެ.
 
 ## ހުއްދައާއި، ޘަވާބު
 
-އުރާއް އުރާއް އުރާއް އިއްނަން އުރާއް އިއްނަން `build-windows.ps1`, `build-linux.sh`.
+ރިޕޯރޓްގެ އިޝާރާތްތައް ބަލާށެވެ; ސްކްރިޕްޓުތަކާއި ޓެސްޓްތައް ބިލްޑްކުރާށެވެ: `build-windows.ps1`، `build-linux.sh`.
 
 ---
 

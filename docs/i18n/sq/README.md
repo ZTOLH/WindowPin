@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Tools i përdorur për të kryer një fushë e gjatë
+# WindowPin - Mjet i dritares gjithmonë në krye
 
-Zgjidhni një fushë duke përdorur numrin e saj ose titullin dhe bëni klikun në "Enter" për të kryer që të qëndron në të lartë. Përmbajnë full screen pa rreth dhe riprodhojnë fushën e dhënë me dy presion të "Esc" në 0.6 sekondë. Përdorim i përhershëm për Windows dhe Linux X11.
+Zgjidhni një dritare sipas numrit ose titullit dhe shtypni Enter për ta mbajtur atë në krye. Përfshin ekranin e plotë pa kufij dhe rikthen objektivin me një shtypje të dyfishtë Esc brenda 0,6 s. Në dispozicion për Windows dhe Linux X11.
 
 ## Karakteristikat
 
-- Zgjidhni duke përdorur indeksin, titullin ose emrin e aplikacionit; Ctrl+F për të kërkuar, F5 për të rikujtuar, ↑/↓ për navigim, vizija e veçantë
-- Përdorimi i fushës në të lartë ose kryerje e full screen pa rreth që kryen përfshirjen e monitorit të cilin është dhënë; fusha e lartë mbahet në 200 ms
-- Versioni 2.1 i Windows-së shton mundësinë e shkruar në fushë, riprodhimit nga fusha, minimizimit dhe përfshirjes së poshtëm
-- Për të dhënë ose të marrë fushat e ndihmës; titulli i fushës dhe vizjat mbahen lokale dhe as nuk janë ruajtura apo shtypura
+- Zgjidhni sipas indeksit, titullit ose emrit të aplikacionit; Ctrl+F për të kërkuar, F5 për të rifreskuar, ↑/↓ për të naviguar, pamje paraprake e drejtpërdrejtë
+- Vendosni sipër ose kaloni në ekran të plotë pa kufij që mbulon monitorin e synuar; më i larti mbahet çdo 200 ms
+- Pamja paraprake e Windows 2.1 shton fshehjen në tabaka, rivendosjen nga tabaka, minimizimin dhe dërgimin në fund
+- Shfaq ose fshih opsionalisht dritaret ndihmëse; Titujt e dritareve dhe pamjet paraprake qëndrojnë lokale dhe nuk ruhen apo ngarkohen kurrë
 
 ## Filloni shpejt
 
-Windows: hyni në `WindowPin.exe` ose instaluesin nga [Releases](https://github.com/ZTOLH/WindowPin/releases) dhe kryeni.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM i nevojshëm):
+Windows: shkarkoni `WindowPin.exe` ose instaluesin nga [Releases](https://github.com/ZTOLH/WindowPin/releases) dhe ekzekutoni atë.
+Linux x86-64 / X11 (kërkohet GTK 3.24, XComposite, EWMH që kompozon WM):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Klikoni `Esc` dy herë në 0.6 sekondë për të marrë fushën dhe të kthehesh në zgjidhjen e parë; në Windows, klikoni me drejtimin e qendrës së fushës për të shkruar.
+Shtypni `Esc` dy herë brenda 0,6 s për ta zhbllokuar dhe për t'u kthyer te zgjedhësi; në Windows, kliko me të djathtën në ikonën e tabakasë për të dalë.
 
 ## Kërkesat
 
-Windows 10/11 me.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH dhe fontet CJK.
+Windows 10/11 me.NET Framework 4.x; Shkronjat Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH dhe CJK.
 
 ## Notat
 
-- Binaret e Windows dhe installeri nuk janë në formë të shtuar; verifikoni SHA-256. Nuk është shtuar një hyrje në start ose një serbik i përbërë në mënyrë e fundit.
-- Linuxi mbështet vetëm sesione X11; ndonjë rrethim i përbërë i Wayland nuk mund të kontrollohet.
+- Binarët dhe instaluesi i Windows janë të panënshkruar; verifikoni SHA-256. Nuk shtohet asnjë hyrje në fillim ose shërbim në sfond.
+- Linux mbështet vetëm sesionet X11; Dritaret vendase të Wayland nuk mund të kontrollohen.
 
 ## Licenca & Kredite
 
-Shiko notifikimet e repositorit; skriptet e konstruimit dhe testet: `build-windows.ps1`, `build-linux.sh`.
+Shihni njoftimet e depove; ndërtoni skriptet dhe testet: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Cóir leis an t-áit agus an t-éad
+# WindowPin - Uirlis Fuinneog i gcónaí ar an mBarr
 
-Cuir in iomdhaí an t-áit agus baint ar an t-éad chun a bhaint ar an t-éad. Baint ar an t-éad agus ceart ar an t-éad le díreach ar 0.6 s. Dáta ar Windows agus Linux X11.
+Roghnaigh fuinneog de réir uimhreach nó teidil agus brúigh Iontráil chun é a choinneáil ar an mbarr. Áirítear lánscáileán gan teorainn agus athchóiríonn sé an sprioc le preas Esc dúbailte laistigh de 0.6 s. Ar fáil le haghaidh Windows agus Linux X11.
 
 ## Features
 
-- Cuir in iomdhaí, t-éad nó nádúr; Ctrl+F chun a bheith in iomdhaí, F5 chun a bheith in iomdhaí, ↑/↓ chun a bheith in iomdhaí, príos agus príos
-- Cuir in iomdhaí ar an t-éad nó baint ar an t-éad leis an t-éad; an t-éad in iomdhaí ar 200 ms
-- Windows 2.1 - cinn agus baint ar an t-éad, baint ar an t-éad, ceart ar an t-éad agus baint ar an t-éad
-- Baint ar an t-éad nó baint ar an t-éad; an t-éad agus an t-éad in iomdhaí chun a bheith in iomdhaí agus níor bheith in iomdhaí
+- Roghnaigh de réir innéacs, teideal nó ainm app; Ctrl+F le cuardach, F5 le hathnuachan, ↑/↓ le nascleanúint a dhéanamh, réamhamharc beo
+- PIN ar a bharr nó aistrigh go lánscáileán gan teorainn a chlúdaíonn an monatóir sprice; topmost chothabháil gach 200 ms
+- Cuireann réamhamharc Windows 2.1 ceilt go tráidire leis, aischuir ón tráidire, íoslaghdaíonn sé agus seol go dtí an bun
+- Taispeáin nó folaigh fuinneoga cúntóir go roghnach; fanann teidil agus réamhamhairc fuinneoige áitiúil agus ní shábháiltear ná ní uaslódáiltear iad
 
 ## Tosaíocht Ceart
 
-Windows: cearr `WindowPin.exe` nó an t-éad chun a bhaint ar an t-éad ó [Releases](https://github.com/ZTOLH/WindowPin/releases) agus baint ar an t-éad
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM níos mó):
+Windows: íoslódáil `WindowPin.exe` nó an suiteálaí ó [Eisiúintí] (https://github.com/ZTOLH/WindowPin/releases) agus rith é.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH comhdhéanta WM ag teastáil):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`
-Baint ar `Esc` díreach ar 0.6 s chun a bheith in iomdhaí agus ceart ar an t-éad; ar Windows, baint ar an t-éad agus baint ar an t-éad
+Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
+Brúigh `Esc` faoi dhó laistigh de 0.6 s chun díphionnáil agus filleadh ar an roghnóir; ar Windows, deaschliceáil ar dheilbhín an tráidire chun imeacht.
 
 ## Requirements
 
-Windows 10/11 le.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH agus CJK fonts
+Windows 10/11 le.NET Framework 4.x; Clónna Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH agus CJK.
 
 ## Nótaí
 
-- Binníochtaí agus an t-óspidh de Windows agus bainimhíocht; táim sé ar fáil i nGháirde. Níor bhfearr an t-éad agus an t-séasamh in éimeád.
-- Tá Liosán agus X11 sessions do bheith i gceart; níorbh fháil a chur in iomdhaíocht ar fáil.
+- Tá dénártha Windows agus suiteálaí gan síniú; SHA-256 a fhíorú. Ní chuirtear aon iontráil tosaithe nó seirbhís chúlra leis.
+- Tacaíonn Linux le seisiúin X11 amháin; ní féidir rialú a dhéanamh ar fhuinneoga dúchasacha Wayland.
 
 ## Ceadúnas & Creidtí
 
-Tá an t-óspidh agus an t-óspidh de Liosán: `build-windows.ps1`, `build-linux.sh`.
+Féach fógraí stórtha; scripteanna agus tástálacha a thógáil: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

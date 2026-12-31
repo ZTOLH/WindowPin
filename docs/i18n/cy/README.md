@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Gwirio'r ffordd ar y ddechrau
+# WindowPin - Offeryn Ffenestr Bob amser ar y Brig
 
-Ddydd y ffordd yn gyfrifol, a chyflwr ar gyfer y ffordd, ac yw y gweithredu ar gyfer y ffordd. Yn cynnwys ffordd eich gynghorwyr a gweithredu ar gyfer y ffordd yn 0.6 s. Gwnewch ar gyfer Windows ac Linux X11.
+Dewiswch ffenestr yn ôl rhif neu deitl a gwasgwch Enter i'w chadw ar y brig. Yn cynnwys sgrin lawn heb ffiniau ac yn adfer y targed gyda gwasg Esc dwbl o fewn 0.6 s. Ar gael ar gyfer Windows a Linux X11.
 
 ## Mae'r nodweddion
 
-- Ddydd y ffordd, y ffordd, neu y gweithredu; Ctrl+F i gweithredu, F5 i gweithredu, ↑/↓ i gweithredu, gweithredu ar gyfer y ffordd
-- Gwirio ar y ddechrau neu gweithredu ar gyfer ffordd eich gynghorwyr yn cynnwys y ffordd; y ddechrau yn cael eu gweithredu yn 200 ms
-- Yn y gweithredu 2.1, mae'n cynnwys gweithredu i'r trwyd, gweithredu o'r trwyd, ymddangos a chyflwr i'r ddechrau
-- Gwnewch ar gyfer y ffordd yn gyfrifol neu yn gweithredu; y ffordd a'r gweithredu yn cael eu gweithredu yn gyfrifol ac yn cael eu gweithredu yn gyfrifol
+- Dewiswch yn ôl mynegai, teitl neu enw ap; Ctrl+F i chwilio, F5 i adnewyddu, ↑/↓ i lywio, rhagolwg byw
+- Pin ar ei ben neu newid i sgrin lawn heb ffiniau sy'n gorchuddio'r monitor targed; cynnal a chadw topmost bob 200 ms
+- Mae rhagolwg Windows 2.1 yn ychwanegu cudd-i-hambwrdd, adfer o'r hambwrdd, lleihau ac anfon i'r gwaelod
+- Dangoswch neu guddio ffenestri cynorthwy-ydd yn ddewisol; mae teitlau ffenestri a rhagolygon yn aros yn lleol ac nid ydynt byth yn cael eu cadw na'u huwchlwytho
 
 ## Dechreuad cyflym
 
-Windows: ymddangos `WindowPin.exe` neu'r gweithredu o [Releases](https://github.com/ZTOLH/WindowPin/releases) a chyflwr i'r gweithredu.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM yn cael eu gweithredu):
+Windows: lawrlwythwch `WindowPin.exe` neu'r gosodwr o [Releases] (https://github.com/ZTOLH/WindowPin/releases) a'i redeg.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM gofynnol):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Gwnewch ar gyfer y ffordd yn 0.6 s i gweithredu ar gyfer y ffordd; ar Windows, dychwelyd i'r gweithredu o'r trwyd.
+Pwyswch `Esc` ddwywaith o fewn 0.6 s i ddadbinio a dychwelyd i'r codwr; ar Windows, de-gliciwch yr eicon hambwrdd i adael.
 
 ## Gofynion
 
-Windows 10/11 â.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH a chyflwr CJK.
+Windows 10/11 gyda.NET Framework 4.x; Ffontiau Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH a CJK.
 
 ## Nodynnau
 
-- Mewn Windows, y gweithredu a'r installer yn gynharach; gweithredu SHA-256. Nid oes ar gyfer ddefnyddiadau i ddynod rhwng y gweithredu neu ar gyfer y ffordd.
-- Mewn Linux, mae'n cynnig X11; nid yn gallu gweithredu rhwng y ffordd o'r gweithredu.
+- Mae deuaidd Windows a gosodwr heb eu llofnodi; gwirio SHA-256. Ni ychwanegir mynediad cychwyn na gwasanaeth cefndir.
+- Mae Linux yn cefnogi sesiynau X11 yn unig; ni ellir rheoli ffenestri Wayland brodorol.
 
 ## Cyfarwydded & Credyd
 
-Gwnewch y gweithredu ar gyfer y gweithredu; y gweithredu a'r gweithredu: `build-windows.ps1`, `build-linux.sh`.
+Gweler hysbysiadau ystorfa; adeiladu sgriptiau a phrofion: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

@@ -18,8 +18,8 @@ Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Ubuntu (Убунту) — 10.2-д базлгдсн.
-ЗТП0З-г 12 секундин дотор ик удаад даҗад, эннь пинчн кеһәд, эргәд ирхнә; Windows-т, баруун клацахн тугта icon-игсн болhар.
+Ubuntu (Убунту) — 10.2-д `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin` базлгдсн.
+-г 12 `Esc` секундин дотор ик удаад даҗад, эннь пинчн кеһәд, эргәд ирхнә; Windows-т, баруун клацахн тугта icon-игсн болhар.
 
 ## Нууцла
 
