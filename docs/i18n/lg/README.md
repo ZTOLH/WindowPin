@@ -2,37 +2,37 @@
 
 # WindowPin ⁇ Always-on-Top Window Tool
 
-Funa enjuyi ng'ogoberera ennamba oba omutwe n'okukuba Enter okugireka ku ntikko.
+Londawo eddirisa ng'eriko ennamba oba omutwe oguliko n'onyumya Enter okulisimba ku ntikko. Erimu ekitundu ekijjuvu nga tekirina nsalo era lizzaawo ekigendererwa ng'oyiiya Esc emirundi ebiri mu 0.6 s. Libeerawo ku Windows ne Linux X11.
 
 ## Ebintu
 
-- Londa ku index, omutwe oba erinnya ly'ekikopo; Ctrl+F okunoonya, F5 okuzza obuggya, ↑/↓ okukyala, preview live
-- Pini ku ntikko oba okukyusa ku kikopo ekirimu ebitundu byonna eby'okuzannya ebifaanana nga kizingiramu ekifaananyi; ekisinga okuzibikka buli 200 ms
-- Windows 2.1 preview adds hide-to-tray, restore from tray, minimize and send-to-bottom
-- Okugeza, geza oba weekweka enjuba z'omuyambi; emizingo n'ebisooka ku mpapula bikyaliwo era tebirikuumizibwa
+- Londa okusinziira ku index, omutwe oba erinnya lya app; Ctrl+F okunoonya, F5 okuzza obuggya, ↑/↓ okutambuza, live preview
+- Pini ku ntikko oba kkakkanya ku kifaananyi ekiriko byonna nga tekiriiko nsalo ekibikkako omulabirizi w'ekigendererwa; waggulu ennyo kikuumibwa buli 200 ms
+- Windows 2.1 preview eyongerako okwekweka-ku tray, okuzzaawo okuva ku tray, okukendeeza n'okusindika wansi
+- Okulaga oba okukweka amadirisa ag'omuyambi; emitwe gy'amadirisa n'ebifaananyi ebisooka bibeera bya wano era tebisobola kuterekebwa oba kusindikibwa
 
 ## Okutandika Amangu
 
-Windows: Download `WindowPin.exe` oba installer okuva [Releases](https://github.com/ZTOLH/WindowPin/releases) era ogizimbye.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH okuteeka WM ku kyetaagisa):
+Windows: download `WindowPin.exe` or the installer from [Releases](https://github.com/ZTOLH/WindowPin/releases) era ogitambuze.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM yeetaagisa):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Bw'oba oyima `Esc` emirundi ebiri mu s. 0,6 okuggyawo n'okudda ku kivvulu; ku Windows, kkiriza ku ddyo ku kikonde kya tray ogende.
+Ppa `Esc` emirundi ebiri mu ssaawa 0.6 okuggyawo n'okudda ku ky'okulonda; ku Windows, kozesa kkono ku kabonero ka tray okufuluma.
 
 ## Ebisaanyizo
 
-Windows 10/11 nga.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH ne CJK fonts.
+Windows 10/11 ne.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH n'ebiwandiiko bya CJK.
 
 ## Ebimu ku byo
 
-- Windows binaries ne installer tebirina musingi; gezaako SHA-256. Tewaabaddewo kuyingira oba obuweereza bwa background.
-- Linux ekwatagana ne X11 sessions zokka; windows ez'omu Wayland tezisobola kulagibwa.
+- Windows binaries ne installer tebinnyonnyoddwa; kakasa SHA-256. Tewali kuyingira mu kutandika oba buweereza bw'enkyukakyuka.
+- Linux eyamba X11 sessions zokka; amadirisa g'omu Wayland tegasobola kulagibwa.
 
 ## License & Credits
 
-Laba ebiwandiiko ebikubibwa; bba essimu n'ebikemo: `build-windows.ps1`, `build-linux.sh`.
+Laba ebiwandiiko by'ebitabo; okuzimba ebiwandiiko n'okugezesa: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
