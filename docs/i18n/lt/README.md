@@ -1,25 +1,25 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# „WindowPin“ – „Visada viršuje esantis lango įrankis“.
+# WindowPin — visada viršutinės ekrano langų įrankis
 
-Pasirinkite langą pagal numerį arba pavadinimą ir paspauskite Enter, kad jis liktų viršuje. Apima visą ekraną be paraščių ir atkuria taikinį dvigubu Esc paspaudimu per 0,6 s. Galima naudoti „Windows“ ir „Linux X11“.
+Pasirinkite langą pagal numerį arba pavadinimą ir spauskite Enter, kad jis būtų visada viršutinėje pozicijoje. Sprendžia borderless pilnas ekranas ir atgauna tikslą per 0,6 s, spustindamas du kartus Esc. Pateikta Windows ir Linux X11 versijai.
 
 ## Įvairūs požymiai
 
-- Pasirinkite pagal indeksą, pavadinimą arba programos pavadinimą; Ctrl+F ieškoti, F5 atnaujinti, ↑/↓ naršyti, tiesioginė peržiūra
-- Prisegti viršuje arba perjungti į visą ekraną be paraščių, dengiantį tikslinį monitorių; viršuje prižiūrimas kas 200 ms
-- „Windows 2.1“ peržiūra prideda slėpimo į dėklą, atkuria iš dėklo, sumažina ir siunčia į apačią
-- Pasirinktinai rodyti arba slėpti pagalbinius langus; langų pavadinimai ir peržiūros išlieka vietiniai ir niekada neišsaugomi arba neįkeliami
+- Pasirinkti pagal indeksą, pavadinimą ar programos pavadinimą; Ctrl+F – paieška, F5 – atnaujinimas, ↑/↓ – navigavimo, gyvybės priemonės
+- Įdėti viršutinę arba permainoti į borderless pilną ekraną, kuri užtikrina tikslų monitorių; viršutinė pozicija išlaikoma kiekvieną 200 ms
+- Windows 2.1 versijos apžvalga prideda paslėpti į šalį, atkurti iš šalies, mažinti ir siųsti į apačią
+- Pateikti arba slėpti pagalbos langus; langų pavadinimai ir priemonės lieka vietinėse ir neverčiau saugomos ar įkeltas
 
 ## Greitas pradžia
 
-Windows: atsisiųskite `WindowPin.exe` arba diegimo programą iš [Releases] (https://github.com/ZTOLH/WindowPin/releases) ir paleiskite ją.
-Linux x86-64 / X11 (reikalingas GTK 3.24, XComposite, EWMH kompozicinis WM):
+Windows: atsisiųskite `WindowPin.exe` arba instaliatorių iš [Releases](https://github.com/ZTOLH/WindowPin/releases) ir paleiskite jį.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH kompozicinės WM reikalinga):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Paspauskite `Esc` du kartus per 0,6 s, kad atsegtumėte ir grįžtumėte į rinkiklį; „Windows“ sistemoje dešiniuoju pelės mygtuku spustelėkite dėklo piktogramą, kad išeitumėte.
+Spauskite `Esc` du kartus per 0,6 s, kad atšauktumėte ir grąžintumėte į pasirinkimą; Windows, kairės spalvos ikonos paspaudimo, kad išeitumėte.
 
 ## Reikalavimas
 
@@ -27,12 +27,12 @@ Windows 10/11 su.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XCo
 
 ## Pastabos
 
-- „Windows“ dvejetainiai failai ir diegimo programa nepasirašyti; patikrinkite SHA-256. Paleisties įrašas ar foninė paslauga nepridedama.
-- Linux palaiko tik X11 seansus; vietinių „Wayland“ langų negalima valdyti.
+- Windows binarių ir įdiegimo programos nėra pasirašytos; patikrinkite SHA-255. Nėra pradžios įeigoje ar fone veikiančio programinio kūrinio.
+- Linux palaiko tik X11 sesijas; natūralūs Wayland langai negali būti valdomi.
 
 ## Licencijos ir kreditai
 
-Žr. saugyklos pranešimus; kurti scenarijus ir testus: `build-windows.ps1`, `build-linux.sh`.
+Štai repositorijoje nurodyta informacija; konstravimo skriptai ir testai: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

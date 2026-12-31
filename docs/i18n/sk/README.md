@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Nástroj okna vždy navrchu
+# WindowPin — Nástroj na udržanie okna v horizontálnej pozícii
 
-Vyberte okno podľa čísla alebo názvu a stlačením klávesu Enter ho ponechajte navrchu. Zahŕňa celú obrazovku bez okrajov a obnoví cieľ dvojitým stlačením Esc do 0,6 s. K dispozícii pre Windows a Linux X11.
+Vyberte okno podľa čísla alebo názvu a stlačte Enter, aby sa základné okno udržalo v horizontálnej pozícii. Zahrňuje bezhraničný plný režim a obnovuje cieľové okno po dvoch stlačeniach Esc vo 0,6 sekundách. Dostupné pre Windows a Linux X11.
 
 ## Vytváranie
 
-- Vyberte podľa indexu, názvu alebo názvu aplikácie; Ctrl+F na vyhľadávanie, F5 na obnovenie, ↑/↓ na navigáciu, živý náhľad
-- Pripnite na vrch alebo prepnite na bezokrajovú celú obrazovku, ktorá pokrýva cieľový monitor; najvyššia udržiavaná každých 200 ms
-- Ukážka systému Windows 2.1 pridáva možnosť skryť do zásobníka, obnoviť zo zásobníka, minimalizovať a odoslať nadol
-- Voliteľne zobraziť alebo skryť pomocné okná; názvy okien a náhľady zostávajú lokálne a nikdy sa neukladajú ani neodovzdávajú
+- Vyberajte podľa indexu, názvu alebo názvu aplikácie; Ctrl+F na vyhľadávanie, F5 na obnovenie, ↑/↓ na navigáciu, živá predstava
+- Udržanie v horizontálnej pozícii alebo prechod do bezhraničného plného režimu, ktorý pokryva cieľový monitor; pozícia v horizontálnej pozícii je udržiavajúca každých 200 ms
+- Verzia Windows 2.1 pridáva schopnosť skryť do látok, obnoviť z látok, minimalizovať a odoslať na spodný riadok
+- Voliteľne zobrazovať alebo skryť pomocné okno; názvy okien a predstavy zostávajú lokálne a nikdy nie sú uložené alebo odoslané
 
 ## Rýchly začiatok
 
-Windows: stiahnite si `WindowPin.exe` alebo inštalačný program z [Releases] (https://github.com/ZTOLH/WindowPin/releases) a spustite ho.
-Linux x86-64 / X11 (vyžaduje sa GTK 3.24, XComposite, EWMH compositing WM):
+Windows: stiahnite `WindowPin.exe` alebo inštalátor z [Releases](https://github.com/ZTOLH/WindowPin/releases) a spustite ho.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM vyžadované):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Stlačte tlačidlo `Esc` dvakrát v priebehu 0,6 s, čím sa odopne a vrátite sa do zberača; v systéme Windows kliknite pravým tlačidlom myši na ikonu na paneli úloh, čím ukončíte program.
+Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`
+Stlačte `Esc` dvakrát v dobe do 0,6 sekundy na odstránenie základného okna a vrátenie k výberu; na Windowse kliknite pravým tlačidlom na ikonu v látke pre ukončenie.
 
 ## Požiadavky
 
-Windows 10/11 s rozhraním.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, písma X11/XComposite/EWMH a CJK.
+Windows 10/11 s.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH a CJK písma
 
 ## Poznámky
 
-- Binárne súbory Windows a inštalačný program sú nepodpísané; overiť SHA-256. Nie je pridaná žiadna položka pri spustení ani služba na pozadí.
-- Linux podporuje iba relácie X11; natívne okná Wayland nemožno ovládať.
+- Windows bináre a instalátor sú neznačené; overte SHA-256. Nie je pridané žiadne spustenie ani pozadový služba.
+- Linux podporuje len X11 sessiony; natívne Wayland okná sa nemôžu ovládať.
 
 ## Licencia a kreditné prostriedky
 
-Pozri oznámenia o úložisku; zostavovacie skripty a testy: `build-windows.ps1`, `build-linux.sh`.
+Pozrite si upozornenia v repozitári; skripty pre zostavenie a testy: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

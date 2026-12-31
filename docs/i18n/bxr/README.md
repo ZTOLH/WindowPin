@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Алли-он-топ цонхоной хэрэгсэл
+#  ⁇ Always-on-Top Window Tool
 
-Тиндэhэн тоогоор ба нэрээр түүрэнгүй сонгоод Enter дабаад дээшэ хадха. Үглөөгүүр дэлгэц дүүрэн харуулна, хоёр дахин Esc дабааад 0.6 сек дотор объектые буусадаг. Windows болон Linux X11-дэ хэрэглэгдэнэ
+ ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 🇪 ⁇ 🇪 ⁇ 🏼 ⁇ 🏼 ⁇ 🇪 ⁇ ⁇ 🇪 ⁇ 💪 ⁇ 🇪 ⁇ ✨ ⁇ 🇪 ⁇ 🔥 ⁇ 🇪 ⁇ 👉 ⁇ 🇪 ⁇ 🌸 ⁇ 🇪 ⁇ 💙 ⁇ 🇪 ⁇ 💚 ⁇ 🇪 ⁇ 💞 ⁇ 🇪 ⁇ 🙏 ⁇ 🇪 ⁇ ❤️ ⁇ 🇪 ⁇ 🇪 ⁇ 
 
 ## Түнхэнэй
 
-- Шэлэнэ индекс, нэрые эсвэл аппликаци нэрээр; Ctrl+F шэмэглэхэ, F5 сэргэхэ, ↑/↓ зааха, live preview
-- Барилгын дээгүүр бэхэлгэ эсвэл хэмжүүргүй дэлгэц дүүрэхэ байдал руу шилжих, зоригтой мониторын хажууда; дээдын хэмжээнь 200 ms бүри хадгалагдана
-- Windows 2.1-эй харуулхань дэлгэц дээрэ хадхалгын, дэлгэцһээ сэргэхэ, бага болгохо ба доошоо эльгээхын функцинуудые нэмнэ
-- Хабаадуулһан цонхно харуулха, гү эсвэл һагааха; цонхоной нэрэ ба харагша дүрэнүүд тэндээ байха ба хэзээшье хадгалагдаагүй
+-  ⁇ ️ Select by index, title or app name; Ctrl+F to search, F5 to refresh, ↑/↓ to navigate, live preview
+-  ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ 🏼 ⁇ ️ ⁇ 🏼 ⁇ 🏼 ⁇ ♀️ ⁇ 🏼
+-  ⁇ Windows 2.1 preview adds hide-to-tray, restore from tray, minimize and send-to-bottom
+-  ⁇ Optionally show or hide helper windows; window titles and previews stay local and are never saved or uploaded (Optionally show or conceal helper windows); window titles &amp; apos; s and previews remain local and are not saved or upload
 
 ## Шэнэхээн
 
-Windows: `WindowPin.exe` татажа абаа, эсвэл [Releases] (https://github.com/ZTOLH/WindowPin/releases)-һаа абажа хүдэлгөө.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM хэрэгтэй):
+ ⁇ Windows: download `WindowPin.exe` or the installer from [Releases](https://github.com/ZTOLH/WindowPin/releases) and run it.
+ ⁇ Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM required):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Ubuntu (убунту) — Debian `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin` -базатай.
-1962 онд `Esc` о, Windows XP-гай гаргалгаагаар, энэ программын хэрэглэгшын нэрэнь болон нууц үгээ солодогүй байха ёһотой; харин Windows Vista-да, энэ функцие нээдэг.
+ ⁇ Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`
+ ⁇ ️ ⁇ ️ ⁇ 🏻 ⁇ ️ ⁇ 🏼 ⁇ ️ ⁇ 🇪 ⁇ 🇪 ⁇ 🏼 ⁇ 🇪 ⁇ ⁇ 🇪 ⁇ 💪 ⁇ 🇪 ⁇ 
 
 ## Бүтэгдэл
 
-Windows 10/11 болон.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH ба CJK fonts.
+ ⁇ Windows 10/11 with.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH and CJK fonts.
 
 ## Номууд
 
-- Windows-эй бинарууд болон заһабарилганууд гаршаггүй; шалга SHA-256. Эхидэ орохо ёhо эсвэл данса барижаха бэшэ.
-- Linux дэмжэ X11 сессинууд бэшэ; Wayland цонхонууд хараалагдахагүй.
+-  ⁇ Windows binaries and installers are unsigned; verify SHA-256. No startup entry or background service is added.
+-  ⁇ Linux supports X11 sessions only; native Wayland windows cannot be controlled.
 
 ## Лиценз ба шагналнууд
 
-Үшөө 10 ном, 250 гаран шүлэгүүд, олон тооной зурагууд (З `build-windows.ps1`. А. Скр `build-linux.sh` ябин, А.
+ ⁇ See repository notices; build scripts and tests: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

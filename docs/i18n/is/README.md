@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin - Alltaf-á-topp gluggatól
+# WindowPin — Verk fyrir að hafa vinnu á hæði
 
-Veldu glugga eftir númeri eða titli og ýttu á Enter til að halda honum efst. Inniheldur rammalausan fullan skjá og endurheimtir markið með tvöföldu Esc-ýti innan 0,6 sek. Í boði fyrir Windows og Linux X11.
+Veldu vinnu á tölu eða titil og trykkja Enter til að hafa það á hæði. Hefur borderless full screen og reiknar til baka með tvö Esc á 0.6 sekundum. Tilgngar fyrir Windows og Linux X11.
 
 ## Líkleikar
 
-- Veldu eftir vísitölu, titli eða nafni forrits; Ctrl+F til að leita, F5 til að endurnýja, ↑/↓ til að fletta, sýnishorn í beinni
-- Festu ofan á eða skiptu yfir í rammalausan allan skjá sem nær yfir markskjáinn; efst viðhaldið á 200 ms fresti
-- Windows 2.1 forskoðun bætir við felum í bakka, endurheimtir úr bakka, lágmarkar og sendu til botns
-- Sýna eða fela hjálparglugga valfrjálst; gluggatitlar og forskoðun eru staðbundin og eru aldrei vistuð eða hlaðið upp
+- Veldu á viðskipti, titil eða nafn á vinnu; Ctrl+F til leit, F5 til uppfyllingar, ↑/↓ til reikningar, líkamsviða
+- Hafa á hæði eða skifta í borderless full screen sem fylgir á vinnunni; hæði var hafið hver 200 ms
+- Windows 2.1 preview er hafði skjúða í træ, reikna úr træ, minnka og senda til enda
+- Hætta eða veldu hjálparvinnu; titlir og viðskipti birta á lok og eru ekki vistaðar eða sendar
 
 ## Hraða byrjun
 
-Windows: halaðu niður `WindowPin.exe` eða uppsetningarforritinu frá [Releases](https://github.com/ZTOLH/WindowPin/releases) og keyrðu það.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH samsetning WM krafist):
+Windows: hlaða `WindowPin.exe` eða installer frá [Releases](https://github.com/ZTOLH/WindowPin/releases) og keyra það.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM verkefni):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Ýttu tvisvar á `Esc` innan 0,6 s til að losa og fara aftur í veljarann; í Windows, hægrismelltu á bakka táknið til að hætta.
+Trykkja `Esc` tvö einu á 0.6 sekundum til að hafa vinnu til baka og keyra til vinnu; á Windows, trykkja hægt að hafa træs í stöðu til að hafa
 
 ## Þörf
 
-Windows 10/11 með.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH og CJK leturgerðir.
+Windows 10/11 með.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH og CJK fonts.
 
 ## Viðskiptablaði
 
-- Windows tvöfaldur og uppsetningarforrit eru óundirrituð; staðfestu SHA-256. Engin ræsingarfærsla eða bakgrunnsþjónusta er bætt við.
-- Linux styður aðeins X11 lotur; Ekki er hægt að stjórna innfæddum Wayland gluggum.
+- Windows binar og installer eru ósýnt; gera athugasemja á SHA-256. Engin startup-íslögg eða háttvæður tækifæri er bæði bæði.
+- Linux stýrir aðeins X11-sesjónum; native Wayland-vinnslur geta ekki verið styrkt.
 
 ## Leyfingar og lán
 
-Sjá tilkynningar um geymslu; smíða forskriftir og próf: `build-windows.ps1`, `build-linux.sh`.
+Sjá upplýsingar um ákveðna skilaboð; byggingarrit og prúf: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 

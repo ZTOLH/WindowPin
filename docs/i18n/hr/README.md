@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Alat za prozore uvijek na vrhu
+# WindowPin — Alat za okvir koji ostaje na vrhu
 
-Odaberite prozor prema broju ili naslovu i pritisnite Enter kako biste ga zadržali na vrhu. Uključuje puni zaslon bez obruba i vraća cilj dvostrukim pritiskom na Esc unutar 0,6 s. Dostupno za Windows i Linux X11.
+Izaberi prozor prema broju ili naslovu i pritisni Enter da ga održi na vrhu. Uključuje bezokvirnu punu ekranu i vraća ciljani prozor nakon dvostrog pritiska Esc u roku od 0,6 s. Dostupan za Windows i Linux X11.
 
 ## Označenja
 
-- Odaberite prema indeksu, naslovu ili nazivu aplikacije; Ctrl+F za pretraživanje, F5 za osvježavanje, ↑/↓ za navigaciju, pregled uživo
-- Prikvačite na vrhu ili se prebacite na cijeli zaslon bez obruba koji pokriva ciljni monitor; najviši održava svakih 200 ms
-- Windows 2.1 pregled dodaje skrivanje u ladicu, vraćanje iz ladice, minimiziranje i slanje na dno
-- Opcionalno prikažite ili sakrijte pomoćne prozore; naslovi prozora i pregledi ostaju lokalni i nikada se ne spremaju niti učitavaju
+- Izaberi prema indeksu, naslovu ili imenu aplikacije; Ctrl+F za pretraživanje, F5 za osvježavanje, ↑/↓ za navigaciju, živ preview
+- Poveži na vrhu ili pređi na bezokvirnu punu ekranu koji pokriva ciljani monitor; najviši položaj se održava svakih 200 ms
+- Pregled 2.1 za Windows dodaje funkciju sakrivanja u traku, vraćanje iz trake, minimalizaciju i slanje na dno
+- Opcionalno prikazati ili skriti pomoćne prozore; naslovi prozora i pregledi ostaju lokalni i nikad se ne čuvaju ni prelažu
 
 ## Brz početak
 
-Windows: preuzmite `WindowPin.exe` ili program za instalaciju iz [Izdanja](https://github.com/ZTOLH/WindowPin/releases) i pokrenite ga.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH kompozitni WM potreban):
+Windows: preuzmite `WindowPin.exe` ili instalator s [Ispuštanja](https://github.com/ZTOLH/WindowPin/releases) i pokrenite ga.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM potrebno):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Pritisnite `Esc` dvaput unutar 0,6 s za otkvačivanje i povratak na birač; u sustavu Windows desnom tipkom miša kliknite ikonu na traci za izlaz.
+Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`
+Pritisnite `Esc` dvije puta u roku od 0,6 s da se prozor ne poveže i vratite na izbor; na Windowsu, pritisnite desni klik na ikonu trake da izlaze.
 
 ## Zahtjevi
 
-Windows 10/11 s.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH i CJK fontovi.
+Windows 10/11 s.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH i CJK fontovi
 
 ## Unimka
 
-- Windows binarne datoteke i instalacijski program nisu potpisani; potvrdite SHA-256. Nije dodan unos za pokretanje ili pozadinska usluga.
-- Linux podržava samo X11 sesije; izvorni Wayland prozori ne mogu se kontrolirati.
+- Windows binarci i instalator nisu potpisani; provjerite SHA-256. Ni jedan početni unos ni pozadinski servis nije dodat.
+- Linux podržava samo X11 sesije; nativne Wayland prozore ne mogu biti upravljane.
 
 ## Licencje i krediti
 
-Vidi obavijesti o spremištu; izgraditi skripte i testove: `build-windows.ps1`, `build-linux.sh`.
+Pogledajte obavijesti u repozitoriju; skripte za izradu i testove: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
