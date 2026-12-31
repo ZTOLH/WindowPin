@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin ⁇ Agbaɖenu Si Le Dzedzeme Ɣesiaɣi
+# WindowPin ⁇ Anyigbadzinu si nɔa fesre dzi ɣesiaɣi
 
-Tia fesre aɖe le xexlẽme alo ŋkɔ si nètsɔ ɖo eŋu la nu eye nàti Enter ne wòagava nɔ edzi. Efiaa ekran bliboa si me seɖoƒe mele o eye wònana wòdzɔa asi ɖe tame kple Esc-ƒleɖa eve le sekɛnd 0.6 me. Windows kple Linux X11 te ŋu zãna
+Tia fesre le xexlẽdzesi alo ŋkɔ nu eye nàzi ENTER dzi be wòanɔ edzi. Eɖea fotowo ɖe go blibo me si ŋu axa mele o, eye ne èzi Esc zi eve ko la, wòagbugbɔa asi le wo ŋu le sekɛnd 0.6 me. Ele Windows kple Linux X11 me.
 
 ## Nɔnɔmeawo
 
-- Tiae le nukunu, ŋkɔ alo app ƒe ŋkɔ nu; Ctrl+F nàdi, F5 nàdo gbe ɖa, ↑/↓ nàna mɔ, kpɔ ŋgɔ tẽ
-- Ne ètsɔ wò nuŋɔŋlɔa le mɔ̃ dzi la, nàɖe asi le eŋu.
-- Windows 2.1 ƒe ŋgɔdonya kpena ɖe ameɖokui ŋu be wòagblẽ nu le eŋu, ena woagaɖo eteƒe tso aɖaka me o, eye wòɖea asi le eŋu be wòado kpoe
-- Ne èdi la, ɖe kpekpemeɖenuwo fia alo ɣla; kpekpemaɖenuwo ƒe ŋkɔwo kple ŋgɔdonyawo nɔa afi si wole eye womedzraa wo ɖo o
+- Tia to index, title alo app ŋkɔ dzi; Ctrl+F be nàdi, F5 be nàtrɔ asi le eŋu, ↑/↓ be nàzɔ, live preview
+- Tsɔa wo ɖo dzi alo trɔna yia kɔmpiutadziŋɔŋlɔ blibo si me seɖoƒe mele o, si tsyɔa nu siwo wokpɔna la dzi; wotea ŋu dzraa wo ɖo ɖe dzi le sekɛnd 200 ɖesiaɖe me
+- Windows 2.1 ƒe ŋgɔdzonu tsɔ nya ɣaɣla ɖe agba me, gbugbɔgaɖo tso agba me, kpuiɖenu kple dɔdɔ ɖo ɖe ete
+- Ehiã be nàɖe kpeɖeŋutɔ fesrewo afia alo aɣla wo; fesre ƒe ŋkɔwo kple ŋgɔdzesiawo anɔ teƒea eye womagaɖui alo ada ɖe edzi gbeɖe o
 
 ## Dze egɔme kaba
 
-Windows: wɔ `WindowPin.exe` alo sɔ̃tɔa ƒe kɔpi tso [Releases](https://github.com/ZTOLH/WindowPin/releases) me eye nàtsɔe adze dɔwɔwɔ.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH WM si me woƒoa nu tsoe la hiã):
+Windows: download `WindowPin.exe` or the installer from [Releases](https://github.com/ZTOLH/WindowPin/releases) eye nàdze egɔme.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM hiã):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Tsi `Esc` zi eve le sekɛnd 0.6 me be nàɖe asi le eŋu eye nàtrɔ ayi ɖatsaɖam; le Windows dzi la, da ɖe afisiafi si nèdi be yeado go la ƒe dzesi dzi.
+Zi `Esc` dzi zi eve le sekɛnd 0.6 me be nàɖe asi le eŋu ahatrɔ ayi nuƒolaa gbɔ; le Windows dzi la, zi aɖabaƒoƒo ɖusime ɖe nuƒola ƒe dzesi ŋu ne nàdo go.
 
 ## Ele be woawɔ nu
 
-Windows 10/11 kple.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH kple CJK kpukpuiwo.
+Windows 10/11 kple.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH kple CJK ŋɔŋlɔdzesiwo.
 
 ## Ŋɔŋlɔwo
 
-- Windows-dzroawo kple woƒe ɖoɖowɔɖia mekpɔtɔ mele asi ɖo o; kpɔ SHA-256. Womegaɖo wo ɖe gɔmedzedze ƒe nuŋlɔɖi alo megbeɖoɖo me dɔwɔna aɖeke ŋu o.
-- X11 sessions koe Linux léa asi na; womate ŋu akpɔ mɔ ɖe Wayland ƒe fesre siwo nye dukɔmevi la dzi o.
+- Windows ƒe binaries kple installer mele asi te o; lé SHA-256 me kpɔ. Womega de start entry alo background service ɖeke kpe ɖe eŋu o.
+- Linux doa X11 kpekpewo ko ɖe asi; womate ŋu akpɔ ŋusẽ ɖe Wayland fesre siwo le afima dzi o.
 
 ## Mɔɖeɖe & Gaɖenɔnɔ
 
-Kpɔ agbalẽwo ƒe nyatakakawo; nuŋɔŋlɔgbalẽ kple tetekpɔwo: `build-windows.ps1`, `build-linux.sh`.
+Kpɔ nyatakaka siwo le agbalẽdzraɖoƒea; xlẽ nuŋlɔɖi kple dodokpɔwo: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
