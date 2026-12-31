@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Tools i përdorur për të kryer një fushë e gjatë
+# WindowPin ⁇ Always-on-Top Window Tool
 
-Zgjidhni një fushë duke përdorur numrin e saj ose titullin dhe bëni klikun në "Enter" për të kryer që të qëndron në të lartë. Përmbajnë full screen pa rreth dhe riprodhojnë fushën e dhënë me dy presion të "Esc" në 0.6 sekondë. Përdorim i përhershëm për Windows dhe Linux X11.
+Zgjidhni një dritare sipas numrit ose titullit dhe shtypni Enter për ta mbajtur atë në krye. përfshin ekran të plotë pa kufij dhe rivendos objektivin me një shtypje të dyfishtë Esc brenda 0.6 sekondave.
 
 ## Karakteristikat
 
-- Zgjidhni duke përdorur indeksin, titullin ose emrin e aplikacionit; Ctrl+F për të kërkuar, F5 për të rikujtuar, ↑/↓ për navigim, vizija e veçantë
-- Përdorimi i fushës në të lartë ose kryerje e full screen pa rreth që kryen përfshirjen e monitorit të cilin është dhënë; fusha e lartë mbahet në 200 ms
-- Versioni 2.1 i Windows-së shton mundësinë e shkruar në fushë, riprodhimit nga fusha, minimizimit dhe përfshirjes së poshtëm
-- Për të dhënë ose të marrë fushat e ndihmës; titulli i fushës dhe vizjat mbahen lokale dhe as nuk janë ruajtura apo shtypura
+- Zgjidhni sipas indeksit, titullit ose emrit të aplikacionit; Ctrl+F për të kërkuar, F5 për të rifreskuar, ↑/↓ për të lundruar, paraqitje live
+- Pin në krye ose të kalojë në fullscreen bordless mbulon monitorin e synuar; topmost mbajtur çdo 200 ms
+- Windows 2.1 preview shton fshehur-për-trojë, rivendos nga troje, minimizuar dhe dërgojnë në fund
+- Opsionalisht shfaq ose fshih dritaret ndihmuese; titujt e dritareve dhe paraqitjet qëndrojnë lokale dhe kurrë nuk ruhen apo ngarkohen
 
 ## Filloni shpejt
 
-Windows: hyni në `WindowPin.exe` ose instaluesin nga [Releases](https://github.com/ZTOLH/WindowPin/releases) dhe kryeni.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM i nevojshëm):
+Windows: shkarko `WindowPin.exe` ose instaluesin nga [Releases](https://github.com/ZTOLH/WindowPin/releases) dhe ekzekutoje.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH që kompozon WM kërkohet):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Klikoni `Esc` dy herë në 0.6 sekondë për të marrë fushën dhe të kthehesh në zgjidhjen e parë; në Windows, klikoni me drejtimin e qendrës së fushës për të shkruar.
+Shtypni `Esc` dy herë brenda 0.6 sekondave për t'u çliruar dhe të ktheheni në zgjedhës; në Windows, klikoni me të djathtë ikonën e tepsiut për të dalë.
 
 ## Kërkesat
 
-Windows 10/11 me.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH dhe fontet CJK.
+Windows 10/11 me.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH dhe CJK.
 
 ## Notat
 
-- Binaret e Windows dhe installeri nuk janë në formë të shtuar; verifikoni SHA-256. Nuk është shtuar një hyrje në start ose një serbik i përbërë në mënyrë e fundit.
-- Linuxi mbështet vetëm sesione X11; ndonjë rrethim i përbërë i Wayland nuk mund të kontrollohet.
+- Windows binary dhe instaluesi janë të pa nënshkruar; verifiko SHA-256. Nuk është shtuar asnjë hyrje fillimi ose shërbim në sfond.
+- Linux mbështet vetëm sesione X11; dritaret Wayland vendase nuk mund të kontrollohen.
 
 ## Licenca & Kredite
 
-Shiko notifikimet e repositorit; skriptet e konstruimit dhe testet: `build-windows.ps1`, `build-linux.sh`.
+Shiko njoftimet e repozitoriumit; ndërtoni skena dhe teste: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
