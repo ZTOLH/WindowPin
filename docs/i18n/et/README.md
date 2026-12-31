@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin ⁇ alati ülemisel aknatool
+# WindowPin ⁇ Alati ülaosas olev akna tööriist
 
-Võtke aken numbrite või pealkirjade järgi ja vajuta sisse, et see püsivalt pea kohal. Sisaldub piirivalge täiskraan ja taastab sihtmärgi kaks korda Esc-i vajutamisega 0,6 sekundi jooksul.
+Vali aken numbri või pealkirja järgi ja vajuta Enterit, et see jääks ülaosas. Sisaldab piirideta täisekraani ja taastab sihtmärgi kahekordse Esc-vajutusega 0,6 s jooksul.
 
 ## Eesmärgid
 
-- Võtke indeks, pealkiri või rakenduse nimi; otsida F+F, värskendada F5, navigeerida ↑/↓, eelseisvat vaatamist
-- Pinna üles või vahetada piiritavat täiskraan, mis katab sihtmonitorit; maksimaalselt säilitatakse iga 200 ms järel
-- Windows 2.1 eelvaate lisatakse peitumine tray, taastamine tray, minimeerimine ja saatmine alla
-- Võimaliselt näita või varjata abisaatja aknad; akna pealkirjad ja eelvaateid jäävad kohalikuks ning neid ei salvestata ega üles laadida
+- Valige indeksi, pealkirja või rakenduse nime järgi; otsimiseks Ctrl+F, värskendamiseks F5, navigeerimiseks ↑/↓, live preview
+- Pin on peal või vahetada piirideta täisekraan, mis katab sihtmonitor; topmost säilitatakse iga 200 ms
+- Windows 2.1 eelvaade lisab varjata-trüki, taastada plaadi, minimeerida ja saata alla
+- Võimalus näidata või varjata abiaknad; akna pealkirjad ja eelvaated jäävad paika ning neid ei salvestata ega laadita kunagi üles
 
 ## Kiire algus
 
-Windows: alla laadida `WindowPin.exe` või installatori [Releases](https://github.com/ZTOLH/WindowPin/releases) ja käivita see.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH koostamine WM nõutav):
+Windows: laadi `WindowPin.exe` või installitaja alla [Releases](https://github.com/ZTOLH/WindowPin/releases) ja käivita see.
+Linux x86-64 / X11 (vajalik GTK 3.24, XComposite, EWMH kompositsioon WM):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Pinge `Esc` kaks korda 0,6 sekundi jooksul, et eemaldada ja tagasi validaja; Windowsis vajuta paremal klõpsel tray ikone välja.
+Vajutage `Esc` kaks korda 0,6 sekundi jooksul, et lahti pillida ja minna tagasi valija juurde; Windowsis vajuta paremale nuppuga tray ikooni, et väljuda.
 
 ## Nõuded
 
-Windows 10/11.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH ja CJK-i leheküljed.
+Windows 10/11 koos.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH ja CJK kirjastikke.
 
 ## Märkused
 
-- Windows binäärid ja installator on allkirjastamata; kontrollige SHA-256.
-- Linux toetab ainult X11-ist; päritolu Waylandi aknad ei saa kontrollida.
+- Windows'i binaarprogrammid ja installija ei ole allkirjastatud; kontrollige SHA-256.
+- Linux toetab ainult X11 istungeid; Waylandi aknaid ei saa kontrollida.
 
 ## Litsents ja krediidid
 
-Vt hoiatusteabe; ehitusskriptid ja katsed: `build-windows.ps1`, `build-linux.sh`.
+Vt andmebaasi teated; koostada skripte ja teste: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
