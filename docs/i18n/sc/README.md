@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin ⁇ Allways-on-Top Window Tool
+# WindowPin ⁇ Istùdiu de finestrada semper in su cima
 
-Iscàrriga una ventana pro nùmeru o tìtulu e premet Enter pro la mantènnere in artu. Includet ischermu cumpletu sena làcanas e torrat a su bersàgiu cun una doppia pressione Esc intro de 0,6 s. Disponìbile pro Windows e Linux X11.
+Select a window by number or title and press Enter to keep it on top. Include borderless fullscreen and restores the target with a double Esc press in 0.6 s. Disponible for Windows and Linux X11.
 
 ## Caraterìsticas
 
-- Seletzione pro inditzu, tìtulu o nùmene de s'aplicatzione; Ctrl+F pro chircare, F5 pro agiornare, ↑/↓ pro navigare, anteprima in direta
-- Pin in artu o cambiai a totu s'ischermu chene bordas chi cobert su monitor de sa punna; su prus artu si mantenet ogni 200 ms
-- S'anteprima de Windows 2.1 agiunghet s'isconder-a-tray, su ristabilire dae tray, su minimizare e s'imbiare-a-bottom
-- Mòstra o oculta is ventanas de agiudu; sos tìtulos e sas anteprimas abarrant locales e non sunt mai sarvados o carrigados
+- Select by index, title or app name; Ctrl+F to search, F5 to refresh, ↑/↓ to navigate, live preview
+- Pin in su prus o mudare a s'iscrenu cumpletu sena cunfrontu chi coprat su monitor de destinu; mantenuu in su prus ogni 200 ms
+- Windows 2.1 preview at agiuntu su cache a sa bandeja, restauradu dae sa bandeja e minimadu
+- In manera opzionale ammustrare o iscobèrrere finestros de assistente; sos tìtulos e sas antevisas de sa finestra sunt localizadas e non sunt mai salvados o carrigados
 
 ## Comintzu de s'isperimentu
 
-Windows: iscarrighe `WindowPin.exe` o s'installadore dae [Releases] (((https://github.com/ZTOLH/WindowPin/releases) e esecutade·lu.
-Linux x86-64 / X11 (GTK 3.24, XComposite, est netzessàriu su WM de cumpositzione EWMH):
+Windows: scaricare `WindowPin.exe` o s'installatore dae [Releases](https://github.com/ZTOLH/WindowPin/releases) e esecutare.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositzione WM netzessàriu):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Premere `Esc` duas bortas in intro de 0,6 s pro isblocare e torrare a su seletzionadore; in Windows, clicca cun sa manu dereta subra de s'icona de su tray pro essire.
+Presione `Esc` duas bortas in 0,6 segundos pro s'impinnare e torrare a su picker; in Windows, clicca a destra subra de s'icona de sa pratza pro partire.
 
 ## Requisitos
 
-Windows 10/11 cun.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH e tipos de iscritura CJK.
+Windows 10/11 cun.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH e is fuentes CJK.
 
 ## Notas
 
-- Sos binàrios de Windows e s'installadore non sunt firmados; verificare SHA-256.
-- Linux suportat solu sessiones X11; sas ventanas Wayland nativas non podent èssere controlladas.
+- Is binàrios de Windows e s'installatore sunt non firmados; verificare SHA-256. Non si at agiuntu servìtziu de cumintzu o de fundamentu.
+- Linux sustentat solu sas sesiones X11; is finestras nativas de Wayland non podent èssere controlladas.
 
 ## Licèntzia e creditos
 
-Cfr. sas notìficas de su repositoriu; iscriptos e proas: `build-windows.ps1`, `build-linux.sh`.
+Vede annùntzios de repositoriu; script e test de costrutzione: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
