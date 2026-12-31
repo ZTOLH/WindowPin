@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin — Sîrê di wê jê bêzêr
+# WindowPin ⁇ Herdem li ser Top window Tool
 
-Dê wê wê dê bêzêr bikin bi nummê ya sîrê, wekî Enter, bi zêrê bêzêr û dê bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêzêr bêz
+Window bi hejmara an sernavê hilbijêre û Enter bitikîne da ku ew li jor.
 
 ## Taybetî
 
-- Dîwîr bê wê, mînî ya bê wê ya dîwîrê; Ctrl+F bê wê, F5 bê wê, ↑/↓ bê wê, vê dîwîrê bê wê
-- Dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dêrê dê
-- Pêkandinê ya Windows 2.1 wekî pêkandinê di trayê, wekî pêkandinê di trayê, minimaize ve ve, wekî pêkandinê di jê di wekî pêkandinê di trayê
-- Dê wê zêne ya zêne bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê dê bê d
+- Bi index, sernav an navê app hilbijêre; Ctrl+F ji bo lêgerînê, F5 ji bo nûvekirinê, ↑/↓ ji bo geşkirinê, pêşbînîya zindî
+- Pin li ser top an veguherîne fullscreen borderless ku monitor armanca; topmost her 200 ms parastin
+- Windows 2.1 preview lê zêde bike veşêre-to-tray, ji tray vegerîne, kêmtir û send-to-bottom
+- Bi awayekî vebijêrk xuya bike an veşêre pencereyên alîkar; sernavên pencereyan û pêşbînî li herêmî dimînin û tu caran nayên tomarkirin an barkirin
 
 ## Destpêkirina Zû
 
-Windows: zêre `WindowPin.exe` ji bo zêre dîsî ya [Releases](https://github.com/ZTOLH/WindowPin/releases) wekî çalakî.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM required)
+Windows: `WindowPin.exe` an sazkerê ji [Releases] ((https://github.com/ZTOLH/WindowPin/releases) dakêşin û bişînin.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH kompozîtkirina WM pêwîst e):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
-Debiyan / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Dê `Esc` bê 0.6 s ji bo zêrîn û bê jê bê dê zêrîn; wekî Windows, bê dê zêrîn ji bo dê zêrîn.
+Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
+Press `Esc` du caran di nava 0.6 s ji bo unpin û vegerin li ser hilbijêr; li Windows, mafê-click icon tray ji bo derketina.
 
 ## Pêdiviyên
 
-Windows 10/11 we.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH we CJK fonts
+Windows 10/11 bi.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11 / XComposite / EWMH û CJK fonts.
 
 ## Notên
 
-- Binereyan wekî dîsî di Windows ewe ya bêzêr; çalakî SHA-256. Bê zêr di wê dîsî ya dîsî ya bêzêr û bêzêr di wê dîsî ya bêzêr.
-- Linux bê zêr di X11, wekî Wayland bêzêr di wê dîsî ya bêzêr.
+- Binary Windows û sazker ne îmze kirin; SHA-256 bicîh bikin. No entry destpêkirin an xizmeta background added e.
+- Linux tenê rûniştinên X11 piştgiriya dike; pencereyên Wayland ên xwecih nikarin werin kontrol kirin.
 
 ## License & Credits
 
-Dîsî di wê reyî; scriptên bêzêr û testên: `build-windows.ps1`, `build-linux.sh`.
+Têbînîyên depoyê bibînin; skriptên çêkirin û ceribandin: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
