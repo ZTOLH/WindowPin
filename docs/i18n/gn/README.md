@@ -1,38 +1,38 @@
 [简体中文](../../../README.md) · [English](../en/README.md) · [한국어](../ko/README.md) · [日本語](../ja/README.md) · [Русский](../ru/README.md) · [Español](../es/README.md) · [Français](../fr/README.md) · [Deutsch](../de/README.md) · [Português](../pt/README.md) · [Italiano](../it/README.md) · [全部 149 种语言 →](../LANGUAGES.md)
 
-# WindowPin ⁇ Tapiaite oĩva'ekue tapiaite
+# WindowPin ⁇ Oiko'ỹre ovetã yvate gotyo tembipuru
 
-Eiporavo peteĩ ventana número térã título ha emopyendami Enter toñemomba'eguasu.
+Eiporavo peteĩ ovetã papapy térã téra rupive ha eñapytĩ Enter emboyke hag̃ua yvate gotyo. Oguereko ta'ãnga henyhẽva tapiaguáva ha omohendajey jehaipy ojehupytyséva eñapytýramo Esc mokõivéva 0,6 s ryepýpe.
 
 ## Mba'eporã
 
-- Eiporavo índice, título térã app réra; Ctrl+F eike hag̃ua, F5 omyatyrõ hag̃ua; ↑/↓ eike hagʻuã, preview en vivo
-- Pinta oúva yvatégui térã oñemoĩ pantalla llena ijerére ombojeguáva monitor objetivo; top mantenido cada 200 ms
-- Windows 2.1 jehechaukapy ombojoajúva ñemomombyryva'erã, oñemyatyrõva'erã tembipuru'i apytégui, omboguejy ha omondo hag̃ua yvy gotyo
-- Opcionalmente ohechauka térã ombotove umi ventana auxiliar; título ha vista previa de ventana opyta local ha araka'eve ndojehupytýi ni ndojehupi
+- Eiporavo index, título térã app réra rupive; Ctrl+F eheka hag̃ua, F5 embohekopyahu hag̃ua. ↑/↓ eike hag̃ua ñandutípe, Live preview
+- Eipykua yvate gotyo térã emoambue pantalla henyhẽ'ỹre tapykuehoha omo'ãva monitor jehupytyrãme; yvatekue oñemantene 200 ms-pe
+- Windows 2.1 preview ombojoapy ñemigua tray-pe, omyatyrõ tray guive, omboguejy ha omondo yvýre
+- Ikatu ehechauka térã emboyke ovetã ñepytyvõha; ovetã téra ha jehecha mboyvegua opyta tendaguápe ha araka'eve noñongatúi ni ndojehupi
 
 ## Oñepyrũ pya'e
 
-Windows: emoĩ `WindowPin.exe` térã instalador [Releases](https://github.com/ZTOLH/WindowPin/releases-gui ha emokyre'ỹ.
-Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH compositing WM oikotevêva):
+Windows: emboguejy `WindowPin.exe` térã pe installador [Releases](https://github.com/ZTOLH/WindowPin/releases) ha emoherakuã.
+Linux x86-64 / X11 (GTK 3.24, XComposite, EWMH omoheñóiva WM oñeikotevẽva):
 ```sh
 chmod +x ./windowpin && ./windowpin
 ```
 Debian / Ubuntu: `sudo apt install./windowpin_2.0.0~rc2_amd64.deb && windowpin`.
-Epyhy `Esc` mokõi jey 0,6 segundo ryepýpe eipyso ha ejujey pe ojeporavova'ekuépe; Windows-pe, embojoapy poha'ãnga akatúa'ỹme osẽ hag̃ua.
+Ejapo `Esc` mokõi jey 0.6 seg. ryepýpe emo'ã hag̃ua ha eju jeývo oiporavóva-pe; Windows-pe, eikutu akatúa eiporavo hag̃ua.
 
 ## Requisitos
 
-Windows 10/11.NET Framework 4.x; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH ha CJK ta'anga.
+Windows 10/11.NET Framework 4.x ndive; Linux x86-64, glibc 2.34+, GTK 3.24, X11/XComposite/EWMH ha CJK techaukaha.
 
 ## Ñemohenda:
 
-- Windows binario ha instalador ndojehaipyre'ỹi; ehecha SHA-256.
-- Linux oipytyvõ X11 sesión-pe añónte; ventana Wayland ypykue ndaikatúi ojecontrola.
+- Windows binarios ha instalador ndoguerekói firma; ehecha SHA-256. Ndaipóri entrada de inicio térã servicio de fondo oñemoĩva.
+- Linux oipytyvõ sesión X11 añónte; umi ovetã Wayland nativo ndaikatúi ojejoko.
 
 ## Licencia & Créditos rehegua
 
-Ehecha kuatiarogue ñemomarandu; jehai ha ñeha'ãnga: `build-windows.ps1`, `build-linux.sh`.
+Ehecha umi maranduñemurã; ejapo script ha prueba: `build-windows.ps1`, `build-linux.sh`.
 
 ---
 
